@@ -1,0 +1,541 @@
+{
+ "env": {
+  "gpu": "NVIDIA GeForce RTX 3050",
+  "driver": "621.01",
+  "backend": "Vulkan",
+  "wgpu": "0.33.0",
+  "os": "Windows-11-10.0.26200-SP0",
+  "date": "2026-11-07T21:26:36",
+  "rocks": 900,
+  "amplitude": 0.08,
+  "rounds": 3,
+  "frames": 40,
+  "smi_start": {
+   "clocks.sm": "345",
+   "clocks.mem": "405",
+   "temperature.gpu": "40.66",
+   "power.draw": "9.96",
+   "pstate": "P8",
+   "memory.used": "1337"
+  }
+ },
+ "cube_bytes": 12582912,
+ "rows": [
+  {
+   "res": 1024,
+   "cascades": 1,
+   "smi": {
+    "clocks.sm": "1957",
+    "clocks.mem": "7001",
+    "temperature.gpu": "51.00",
+    "power.draw": "55.06",
+    "pstate": "P0",
+    "memory.used": "1340"
+   },
+   "methods": {
+    "smooth": {
+     "median": 0.3072,
+     "p10": 0.305152,
+     "p90": 0.408576,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "carve_blue_rim": {
+     "median": 0.3072,
+     "p10": 0.305152,
+     "p90": 0.4096,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.625,
+     "inflate": 0.08
+    },
+    "carve_luma": {
+     "median": 0.30820800000000004,
+     "p10": 0.306016,
+     "p90": 0.4096,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.3,
+     "inflate": 0.0
+    },
+    "carve_height": {
+     "median": 0.308224,
+     "p10": 0.305152,
+     "p90": 0.30921919999999997,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd3": {
+     "median": 0.306176,
+     "p10": 0.303104,
+     "p90": 1.7378304,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd4": {
+     "median": 1.21856,
+     "p10": 1.209344,
+     "p90": 1.7665888000000007,
+     "tris_per_rock": 5120,
+     "mesh_bytes": 92184,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd5": {
+     "median": 5.100544,
+     "p10": 4.837376,
+     "p90": 5.148672,
+     "tris_per_rock": 20480,
+     "mesh_bytes": 368664,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd6": {
+     "median": 20.301312000000003,
+     "p10": 19.464192,
+     "p90": 20.8731136,
+     "tris_per_rock": 81920,
+     "mesh_bytes": 1474584,
+     "theta": 0.0,
+     "inflate": 0.0
+    }
+   }
+  },
+  {
+   "res": 1024,
+   "cascades": 4,
+   "smi": {
+    "clocks.sm": "1980",
+    "clocks.mem": "7001",
+    "temperature.gpu": "57.00",
+    "power.draw": "63.14",
+    "pstate": "P0",
+    "memory.used": "1328"
+   },
+   "methods": {
+    "smooth": {
+     "median": 0.810976,
+     "p10": 0.80896,
+     "p90": 1.0261312,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "carve_blue_rim": {
+     "median": 0.8231999999999999,
+     "p10": 0.8192,
+     "p90": 0.8315904000000001,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.625,
+     "inflate": 0.08
+    },
+    "carve_luma": {
+     "median": 0.854528,
+     "p10": 0.850944,
+     "p90": 0.8880128000000016,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.3,
+     "inflate": 0.0
+    },
+    "carve_height": {
+     "median": 0.846752,
+     "p10": 0.839616,
+     "p90": 0.8704,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd3": {
+     "median": 0.822736,
+     "p10": 0.802816,
+     "p90": 0.8548064000000015,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd4": {
+     "median": 3.186688,
+     "p10": 3.156992,
+     "p90": 3.3864704,
+     "tris_per_rock": 5120,
+     "mesh_bytes": 92184,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd5": {
+     "median": 13.327872,
+     "p10": 13.2861952,
+     "p90": 13.5110656,
+     "tris_per_rock": 20480,
+     "mesh_bytes": 368664,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd6": {
+     "median": 54.07024,
+     "p10": 52.029952,
+     "p90": 54.871187199999994,
+     "tris_per_rock": 81920,
+     "mesh_bytes": 1474584,
+     "theta": 0.0,
+     "inflate": 0.0
+    }
+   }
+  },
+  {
+   "res": 2048,
+   "cascades": 1,
+   "smi": {
+    "clocks.sm": "1980",
+    "clocks.mem": "7001",
+    "temperature.gpu": "57.03",
+    "power.draw": "56.41",
+    "pstate": "P0",
+    "memory.used": "1329"
+   },
+   "methods": {
+    "smooth": {
+     "median": 0.311296,
+     "p10": 0.310272,
+     "p90": 0.31232,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "carve_blue_rim": {
+     "median": 0.303104,
+     "p10": 0.30208,
+     "p90": 0.30403840000000004,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.625,
+     "inflate": 0.08
+    },
+    "carve_luma": {
+     "median": 0.301056,
+     "p10": 0.3010144,
+     "p90": 0.303104,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.3,
+     "inflate": 0.0
+    },
+    "carve_height": {
+     "median": 0.302976,
+     "p10": 0.30208,
+     "p90": 0.303104,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd3": {
+     "median": 0.310272,
+     "p10": 0.309248,
+     "p90": 0.311296,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd4": {
+     "median": 1.197952,
+     "p10": 1.197056,
+     "p90": 1.417216,
+     "tris_per_rock": 5120,
+     "mesh_bytes": 92184,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd5": {
+     "median": 4.816848,
+     "p10": 4.814848,
+     "p90": 5.0719744,
+     "tris_per_rock": 20480,
+     "mesh_bytes": 368664,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd6": {
+     "median": 20.112384,
+     "p10": 19.315523199999998,
+     "p90": 20.3682688,
+     "tris_per_rock": 81920,
+     "mesh_bytes": 1474584,
+     "theta": 0.0,
+     "inflate": 0.0
+    }
+   }
+  },
+  {
+   "res": 2048,
+   "cascades": 4,
+   "smi": {
+    "clocks.sm": "1912",
+    "clocks.mem": "7001",
+    "temperature.gpu": "59.78",
+    "power.draw": "64.70",
+    "pstate": "P0",
+    "memory.used": "1327"
+   },
+   "methods": {
+    "smooth": {
+     "median": 0.827392,
+     "p10": 0.82432,
+     "p90": 1.0353664,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "carve_blue_rim": {
+     "median": 0.908288,
+     "p10": 0.8999936000000001,
+     "p90": 0.9635840000000012,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.625,
+     "inflate": 0.08
+    },
+    "carve_luma": {
+     "median": 1.225728,
+     "p10": 1.211232,
+     "p90": 1.4492384,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.3,
+     "inflate": 0.0
+    },
+    "carve_height": {
+     "median": 0.983552,
+     "p10": 0.927744,
+     "p90": 1.1858944,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd3": {
+     "median": 0.881664,
+     "p10": 0.812032,
+     "p90": 1.096704,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd4": {
+     "median": 3.22816,
+     "p10": 3.1640576,
+     "p90": 3.4192384,
+     "tris_per_rock": 5120,
+     "mesh_bytes": 92184,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd5": {
+     "median": 13.384191999999999,
+     "p10": 12.8910336,
+     "p90": 13.5537664,
+     "tris_per_rock": 20480,
+     "mesh_bytes": 368664,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd6": {
+     "median": 53.933056,
+     "p10": 51.684352,
+     "p90": 54.294016,
+     "tris_per_rock": 81920,
+     "mesh_bytes": 1474584,
+     "theta": 0.0,
+     "inflate": 0.0
+    }
+   }
+  },
+  {
+   "res": 4096,
+   "cascades": 1,
+   "smi": {
+    "clocks.sm": "1965",
+    "clocks.mem": "7001",
+    "temperature.gpu": "59.41",
+    "power.draw": "57.30",
+    "pstate": "P0",
+    "memory.used": "1326"
+   },
+   "methods": {
+    "smooth": {
+     "median": 0.331776,
+     "p10": 0.330752,
+     "p90": 0.33288639999999997,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "carve_blue_rim": {
+     "median": 0.338944,
+     "p10": 0.32768,
+     "p90": 0.34106559999999997,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.625,
+     "inflate": 0.08
+    },
+    "carve_luma": {
+     "median": 0.356784,
+     "p10": 0.34405759999999996,
+     "p90": 0.359424,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.3,
+     "inflate": 0.0
+    },
+    "carve_height": {
+     "median": 0.34816,
+     "p10": 0.336896,
+     "p90": 0.350208,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd3": {
+     "median": 0.329728,
+     "p10": 0.320416,
+     "p90": 0.33903360000000005,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd4": {
+     "median": 1.27736,
+     "p10": 1.2625856,
+     "p90": 1.4848,
+     "tris_per_rock": 5120,
+     "mesh_bytes": 92184,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd5": {
+     "median": 4.82816,
+     "p10": 4.812496,
+     "p90": 4.831232,
+     "tris_per_rock": 20480,
+     "mesh_bytes": 368664,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd6": {
+     "median": 20.24192,
+     "p10": 19.9010272,
+     "p90": 20.4913664,
+     "tris_per_rock": 81920,
+     "mesh_bytes": 1474584,
+     "theta": 0.0,
+     "inflate": 0.0
+    }
+   }
+  },
+  {
+   "res": 4096,
+   "cascades": 4,
+   "smi": {
+    "clocks.sm": "1935",
+    "clocks.mem": "7001",
+    "temperature.gpu": "61.84",
+    "power.draw": "64.87",
+    "pstate": "P0",
+    "memory.used": "1584"
+   },
+   "methods": {
+    "smooth": {
+     "median": 1.086464,
+     "p10": 0.978928,
+     "p90": 1.2812288,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "carve_blue_rim": {
+     "median": 1.575936,
+     "p10": 1.540096,
+     "p90": 1.8106368000000002,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.625,
+     "inflate": 0.08
+    },
+    "carve_luma": {
+     "median": 3.065344,
+     "p10": 3.008512,
+     "p90": 3.279872,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.3,
+     "inflate": 0.0
+    },
+    "carve_height": {
+     "median": 1.38752,
+     "p10": 1.3588352000000001,
+     "p90": 1.5895552,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd3": {
+     "median": 0.973824,
+     "p10": 0.971776,
+     "p90": 1.010688,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd4": {
+     "median": 3.4078720000000002,
+     "p10": 3.208192,
+     "p90": 3.4817023999999996,
+     "tris_per_rock": 5120,
+     "mesh_bytes": 92184,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd5": {
+     "median": 13.391856,
+     "p10": 12.996608,
+     "p90": 13.562060800000001,
+     "tris_per_rock": 20480,
+     "mesh_bytes": 368664,
+     "theta": 0.0,
+     "inflate": 0.0
+    },
+    "disp_sd6": {
+     "median": 54.506496,
+     "p10": 52.20176,
+     "p90": 54.5867776,
+     "tris_per_rock": 81920,
+     "mesh_bytes": 1474584,
+     "theta": 0.0,
+     "inflate": 0.0
+    }
+   }
+  }
+ ]
+}
