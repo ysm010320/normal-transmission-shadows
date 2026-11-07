@@ -1,0 +1,89 @@
+{
+ "gpu": {
+  "vendor": "NVIDIA",
+  "architecture": "",
+  "device": "NVIDIA GeForce RTX 3050",
+  "description": "621.01",
+  "stackgroup_min_size": 4,
+  "stackgroup_max_size": 128,
+  "vendor_id": 4318,
+  "device_id": 9604,
+  "adapter_type": "DiscreteGPU",
+  "backend_type": "Vulkan"
+ },
+ "res": 2048,
+ "rows": [
+  {
+   "sigma": 1.0,
+   "method": "opaque",
+   "rmse_core": 0.2413466517912893,
+   "rmse_shadow": 0.2967098716478609,
+   "mean_err_core": -0.22946156543600724,
+   "n_core": 7467,
+   "tau": 0.26359713811572677
+  },
+  {
+   "sigma": 1.0,
+   "method": "const",
+   "rmse_core": 0.08222428558258366,
+   "rmse_shadow": 0.12632001801686557,
+   "mean_err_core": 0.034135565339444396,
+   "n_core": 7467,
+   "tau": 0.26359713811572677
+  },
+  {
+   "sigma": 1.0,
+   "method": "thick2p",
+   "rmse_core": 0.006881142548891882,
+   "rmse_shadow": 0.026713216154828634,
+   "mean_err_core": 0.0008863046581044333,
+   "n_core": 7467,
+   "tau": 0.26359713811572677
+  },
+  {
+   "sigma": 1.0,
+   "method": "nts_depth",
+   "rmse_core": 0.012213078694071552,
+   "rmse_shadow": 0.029312916768289708,
+   "mean_err_core": 0.0024076946948127995,
+   "n_core": 7467,
+   "tau": 0.26359713811572677
+  },
+  {
+   "sigma": 3.0,
+   "method": "opaque",
+   "rmse_core": 0.023047530566684564,
+   "rmse_shadow": 0.06627244784831178,
+   "mean_err_core": -0.016245414759116013,
+   "n_core": 7467,
+   "tau": 0.01831563888873418
+  },
+  {
+   "sigma": 3.0,
+   "method": "const",
+   "rmse_core": 0.016479108048749313,
+   "rmse_shadow": 0.05949792855583059,
+   "mean_err_core": 0.002070226450367131,
+   "n_core": 7467,
+   "tau": 0.01831563888873418
+  },
+  {
+   "sigma": 3.0,
+   "method": "thick2p",
+   "rmse_core": 0.0028035688186913077,
+   "rmse_shadow": 0.049689542986173084,
+   "mean_err_core": 0.00048069560975101076,
+   "n_core": 7467,
+   "tau": 0.01831563888873418
+  },
+  {
+   "sigma": 3.0,
+   "method": "nts_depth",
+   "rmse_core": 0.00529019887295446,
+   "rmse_shadow": 0.04160373770501075,
+   "mean_err_core": 0.0011321269594252667,
+   "n_core": 7467,
+   "tau": 0.01831563888873418
+  }
+ ]
+}
