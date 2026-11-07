@@ -43,6 +43,7 @@ gpu/                실제 GPU 검증 (wgpu-py, Vulkan/D3D12)
   validate.py       단일 구 해석해 대비 정확도 검증
   bench.py          GPU 타임스탬프 측정 스윕 → results/gpu_timing.json
   report.py         결과표·그림 → results/gpu_timing.md, docs/figures/fig10
+viewer/index.html   브라우저 WebGPU 인터랙티브 뷰어 (방식·파라미터·광원 조절, 좌우 비교, 디버그 보기)
 shaders/nts_shadow.glsl  엔진 적용용 레퍼런스 GLSL (깊이/마스크/노멀 경로)
 docs/whitepaper.md       화이트페이퍼
 tests/                   수식 검증 테스트 (현 보조정리, 회전타원체 식, 깊이 기울기 등) + GPU 경로 검증
@@ -89,6 +90,22 @@ python gpu/report.py
 
 `bench.py` 전체 스윕은 RTX 3050 기준 약 4분 걸립니다. `--quick`은 파일을 쓰지 않고 2개 구성만 출력합니다.
 측정 중에는 다른 GPU 작업을 하지 마세요.
+
+## 인터랙티브 뷰어
+
+파라미터를 직접 조절하면서 보는 WebGPU 페이지입니다 (Chrome/Edge 최신 버전). 저장소 루트에서 서버를 띄웁니다.
+
+```bash
+python -m http.server 8123 --bind 127.0.0.1
+```
+
+그다음 브라우저에서 `http://localhost:8123/viewer/`를 엽니다.
+
+- 방식 4개(Opaque / Const τ / 2-패스 두께 / NTS 깊이 경로)를 좌우로 나눠 비교합니다. 흰 선을 끌어 분할 위치를 바꿉니다.
+- 조절: σ, ρ, τ, 광원 방위각·고도, 섀도맵 해상도·캐스케이드·PCF 반경, maxDz, 바이어스. 장면은 단일 물체(구·자갈·잎, 회전·기울기), 볼륨형 군집, 잎 군집입니다.
+- 보기: 최종 셰이딩, 가시도 V, 복원한 n·l, 2-패스 두께, NTS 추정 두께, **해석해 대비 오차**(단일 물체: 광선-타원체 교차로 정확한 exp(−σd)를 계산), 캐스케이드.
+- 셰이더 논리는 `gpu/shaders.py`와 같습니다 (WGSL을 복제했으므로 한쪽을 고치면 다른 쪽도 고쳐야 합니다).
+- 화면의 GPU 시간은 브라우저가 타임스탬프를 양자화하므로 참고용입니다. 공식 수치는 `gpu/bench.py`로 냅니다.
 
 ## 상태
 
