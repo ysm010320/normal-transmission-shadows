@@ -173,6 +173,19 @@ $\mathbf c = \tfrac12(\mathbf n'_L + \mathbf 1)$을 만든다. 점수 $s(\mathbf
 3. 노멀 깎기의 개선 여지: 기울기를 테두리 방향으로 적분해 높이를 근사하는 변형(노멀만 있는 에셋용).
 4. 섀도 패스 정점 셰이더에서 높이맵으로 변위하는 구현의 비용 측정 (별도 메시 없이).
 
+### A9. 선행 연구 (잠정, 상세: [`docs/related_work.md`](related_work.md))
+
+- **문제 자체는 알려진 한계다.** POM·릴리프 매핑·노멀맵 디테일이 캐스트 섀도에 나오지 않는다는 점은 엔진 문서(PlayCanvas, CryEngine)와
+  Unreal 포럼에서 반복해서 언급된다. 문서들의 권장은 "그림자에 보여야 하는 요철은 실제 지오메트리를 변위하라"다.
+- **릴리프 매핑, POM, Silhouette POM, 일반화 변위맵**은 카메라 시점의 표면·실루엣·자기 그림자를 다룬다.
+  다른 물체에 드리우는 그림자 윤곽을 목표로 하지 않는다.
+- **섀도 패스 discard**는 식생 그림자의 표준 메커니즘이고, early-Z를 잃는 비용도 알려져 있다(§A6 측정과 같은 현상).
+- **구조가 가장 닮은 것은 Silhouette Clipping**(Sander et al. 2000)이다. 원본을 감싸는 거친 메시를 그리고 정확한 실루엣 밖을 깎는다.
+  다만 카메라 시점이고, 원본 메시에서 실루엣을 추출한다. 높이맵 깎기는 이 구조를 광원 시점에서 높이 한 번 조회로 하는 형태다.
+  섀도 패스에서 높이장 판정으로 캐스터를 깎는다는 언급은 Three.js POM 커뮤니티 문서에서 하나 찾았다(비공식, 미검증).
+- **광원 시점 노멀 이미지의 어두움으로 깎는 원안은 이 조사 범위(웹 검색 13회, 주로 초록)에서 선례를 찾지 못했다.**
+  단, 본문·특허를 확인하지 않았으므로 "없다"고 단정하지 않는다.
+
 ---
 
 # 제2부. 반투명 재질로의 확장 (v0.1–v0.2)
@@ -704,6 +717,13 @@ v0.1의 계획과 v0.2에서 실제로 한 것 (§6.4).
 - C. Barré-Brisebois, M. Bouchard. *Approximating Translucency for a Fast, Cheap and Convincing Subsurface Scattering Look.* GDC 2011.
 - M. McGuire, E. Enderton. *Colored Stochastic Shadow Maps.* I3D 2011.
 - C. Peters, R. Klein. *Moment Shadow Mapping.* I3D 2015.
+- P. V. Sander, X. Gu, S. J. Gortler, H. Hoppe, J. Snyder. *Silhouette Clipping.* SIGGRAPH 2000.
+- P. Sen, M. Cammarano, P. Hanrahan. *Shadow Silhouette Maps.* SIGGRAPH 2003.
+- X. Wang, X. Tong, S. Lin, S. Hu, B. Guo, H.-Y. Shum. *Generalized Displacement Maps.* EGSR 2004.
+- F. Policarpo, M. M. Oliveira, J. Comba. *Real-Time Relief Mapping on Arbitrary Polygonal Surfaces.* I3D 2005.
+- Z. Brawley, N. Tatarchuk. *Parallax Occlusion Mapping.* ShaderX3, 2005.
+- C. Dachsbacher, N. Tatarchuk. *Prism Parallax Occlusion Mapping with Accurate Silhouette Generation.* I3D 2007.
+- R. T. Frankot, R. Chellappa. *A Method for Enforcing Integrability in Shape from Shading Algorithms.* IEEE PAMI 1988.
 
 ---
 
