@@ -33,6 +33,7 @@ GPU(wgpu) 품질·비용 측정, 브라우저 인터랙티브 뷰어, 화이트�
 | 어두운 정도를 "깎는 깊이"로 바꾸면 지저분함이 사라지나? | 노멀을 픽셀 위치에서 읽으면 거의 그대로다(부스러기 −9%). 광선이 윤곽을 스치는 지점에서 읽으면 부스러기는 96% 사라지지만 요철 위치가 정답과 무관해진다(상관 0.03). 노멀만으로는 얼마나 깊게 깎을지 알 수 없다 (화이트페이퍼 §A5.1). |
 | 비용은 적절한가? | 캐스케이드 1개에서는 차이가 없다. 4096² × 4에서는 섀도 패스가 +41%(파란 채널), ×2.7(RGB 밝기)까지 는다. 섀도 패스에 프래그먼트 셰이더와 discard가 붙기 때문이다. 고분할 변위 메시(×4–×65)보다는 훨씬 싸다. |
 | 더 나은 방법은? | 높이맵이 있으면 **저폴리 섀도 메시의 정점을 높이로 밀어내는 것**이 같은 비용에 가장 정확했다. |
+| 구가 아닌 모양에서도 같은가? | 타원체, 둥근 상자, 기둥, 오목한 땅콩형, 구멍 있는 토러스에서도 순위는 같았다. 정점 변위 sd3가 모든 모양에서 가장 정확했고(상관 0.78–0.92), 노멀 깎기는 모든 모양에서 매끈한 그림자보다 위치 오차가 컸다(상관 0.21–0.40). 높이맵 깎기의 "한 번 조회" 근사는 둥근 모양에서는 유지됐지만(상관 0.74–0.78), 평평한 면과 모서리가 있는 상자·기둥에서는 무너졌다(0.38, 0.46). [`results/shape_results.md`](results/shape_results.md), 화이트페이퍼 §A10 |
 | 그럼 원안은 쓸모없나? | 노멀맵만 있는 에셋에서 "매끈한 그림자보다 그럴듯해 보이게" 하는 스타일 효과로는 쓸 수 있다. 사람 눈에 어느 쪽이 자연스러운지는 아직 평가하지 않았다. |
 
 반투명 재질로 확장한 결과(화이트페이퍼 제2부)는 [`results/results.md`](results/results.md)와 [`results/gpu_timing.md`](results/gpu_timing.md)에 있습니다.
@@ -44,6 +45,7 @@ GPU(wgpu) 품질·비용 측정, 브라우저 인터랙티브 뷰어, 화이트�
 ```
 src/nts/            시뮬레이션 패키지
   rock.py           절차적 돌 높이장, 노멀/높이 큐브맵 굽기, 변위 메시 (제1부)
+  shapes.py         구가 아닌 기본 모양 5종 (타원체·둥근 상자·기둥·땅콩형·토러스), 3D 공간 돌 무늬 (제1부 §A10)
   geometry.py       변위 구/타원체 캐스터, 범프 필드, 노멀맵 법선 (제2부)
   light.py          직교 방향광, 섀도 패스 (깊이·광원 공간 노멀 이미지)
   groundtruth.py    상세 형상 레이마칭 → Beer–Lambert 기준 투과율
@@ -56,6 +58,10 @@ gpu/                실제 GPU 구현과 측정 (wgpu-py, Vulkan/D3D12)
   rock_eval.py      돌 그림자 윤곽 품질 (보정/평가 분리) → results/rock_quality.json, 그림 11
   rock_bench.py     돌 900개 섀도 패스 GPU 시간 → results/rock_cost.json
   rock_report.py    품질 + 비용 표·그림 → results/rock_results.md, 그림 12
+  shape_gpu.py      일반 모양 섀도 패스 (광선 방향 곡률로 만든 접촉구, 구에서는 rock_gpu.py와 같음)
+  shape_eval.py     모양별 품질 → results/shape_quality.json, 그림 14
+  shape_bench.py    모양별 비용 → results/shape_cost.json
+  shape_report.py   → results/shape_results.md, 그림 15
   nts_gpu.py, shaders.py, validate.py, bench.py, report.py   제2부 반투명 경로
 viewer/index.html   브라우저 WebGPU 인터랙티브 뷰어 (돌 모드 + 반투명 모드)
 shaders/nts_shadow.glsl  제2부 레퍼런스 GLSL
@@ -89,6 +95,20 @@ python gpu/rock_report.py
 
 `rock_eval.py`는 약 3분, `rock_bench.py`는 RTX 3050 기준 약 3분 걸립니다.
 
+구가 아닌 모양 (제1부 §A10). `shape_eval.py`는 약 9분, `shape_bench.py`는 약 15분 걸립니다(첫 실행은 텍스처 굽기에 모양당 20–30초 더).
+
+```bash
+python gpu/shape_eval.py
+```
+
+```bash
+python gpu/shape_bench.py
+```
+
+```bash
+python gpu/shape_report.py
+```
+
 반투명 확장 (제2부):
 
 ```bash
@@ -120,7 +140,7 @@ python -m http.server 8123 --bind 127.0.0.1
 
 그다음 브라우저에서 `http://localhost:8123/viewer/`를 엽니다.
 
-- **돌 모드 (기본):** 돌 하나 / 돌 군집. 매끈한 저폴리, 노멀 깎기(파란 채널 / RGB 밝기 / 어두움→깊이 두 가지), 높이맵 깎기, 변위 메시를 좌우로 비교합니다.
+- **돌 모드 (기본):** 돌 하나 / 돌 군집. 기본 모양(구, 길쭉한 타원체, 둥근 상자, 기둥, 땅콩형)을 고릅니다. 매끈한 저폴리, 노멀 깎기(파란 채널 / RGB 밝기 / 어두움→깊이 두 가지 / 테두리 지점 임계치), 높이맵 깎기, 변위 메시를 좌우로 비교합니다. 토러스는 Python 측정에만 있습니다.
   진폭, 임계치 θ, 테두리 띠 제한, 부풀림 k, 깊이 배율 G, 변위 메시 분할, 돌 무늬(seed·덩어리 수·균열·잔물결)를 조절합니다.
   "정답(고분할 변위) 그림자와 차이" 보기에서 빛이 새는 곳(파랑)과 그림자가 더 큰 곳(빨강)을 봅니다.
 - **반투명 모드:** Opaque / Const τ / 2-패스 두께 / NTS 깊이 경로, σ·ρ·τ, 해석해 대비 오차 보기.
@@ -140,6 +160,10 @@ python -m http.server 8123 --bind 127.0.0.1
 - [ ] 제2부 GPU 스윕 재측정 (첫 측정 때 백그라운드 게임이 GPU를 썼을 가능성, 제2부 §6.4 주석)
 - [x] 선행 연구 1차 조사: 웹 검색, 주로 초록 ([`docs/related_work.md`](docs/related_work.md))
 - [x] 선행 연구 2차: 핵심 논문 본문, Google Patents 표본 4개 질의 (높이 기반 캐스트 섀도 윤곽에는 2005년 선례 있음)
-- [ ] 남은 문헌: Prism POM 본문, Unreal Shadow Pass Switch 문서, 특허 질의 전체·KIPRIS
+- [ ] 남은 문헌: Google Patents 추가 질의(요청 제한으로 미실행), 일본 특허, Generalized Displacement Maps·Shell Maps 본문
 - [x] 노멀 깎기 개선안 "어두움 → 깎는 깊이" 측정 (화이트페이퍼 §A5.1)
 - [ ] 노멀 → 높이 적분 전처리 후 높이 기반 방식 적용 (노멀만 있는 에셋용)
+- [x] 개선안 1만(테두리 지점 노멀 임계치) 측정, 구가 아닌 모양 5종으로 확장 (화이트페이퍼 §A10)
+- [x] 선행 연구 3차: Prism POM, VDM, GPU Gems, Unreal Shadow Pass Switch, Google Patents 438건 전체, KIPRIS 126건
+- [ ] 모양별 비용 재측정 (이번 측정 중 안드로이드 에뮬레이터가 GPU 사용, §A10.3), 일반 모양 셰이더가 구 전용보다 비싼 원인 분리
+- [ ] 평평한 면이 있는 모양에서 높이맵 깎기 개선 (광선을 따라 2–4번 조회)

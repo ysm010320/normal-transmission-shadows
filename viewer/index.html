@@ -111,6 +111,14 @@ input[type=range] { accent-color: var(--accent); }
   </fieldset>
 
   <fieldset class="only-rock"><legend>돌 (노멀맵의 원본 높이장)</legend>
+    <div class="row wide"><label for="rshape">기본 모양</label>
+      <select id="rshape">
+        <option value="sphere" selected>구</option>
+        <option value="ellipsoid">길쭉한 타원체</option>
+        <option value="block">둥근 상자</option>
+        <option value="column">기둥</option>
+        <option value="peanut">땅콩형 (오목한 허리)</option>
+      </select></div>
     <div class="row"><label for="amp">진폭 a</label><input type="range" id="amp" min="0.01" max="0.2" step="0.005" value="0.08"><output id="ampO"></output></div>
     <div class="row"><label for="theta">임계치 θ</label><input type="range" id="theta" min="0.2" max="0.8" step="0.005" value="0.45"><output id="thetaO"></output></div>
     <label class="check"><input type="checkbox" id="rim" checked> 깎기를 테두리 띠로 제한 (영역 지정)</label>
@@ -122,7 +130,8 @@ input[type=range] { accent-color: var(--accent); }
     <div class="row"><label for="cells">덩어리 수</label><input type="range" id="cells" min="8" max="150" step="1" value="40"><output id="cellsO"></output></div>
     <div class="row"><label for="crack">균열 깊이</label><input type="range" id="crack" min="0" max="1.5" step="0.05" value="0.6"><output id="crackO"></output></div>
     <div class="row"><label for="waves">잔물결</label><input type="range" id="waves" min="0" max="1" step="0.05" value="0.35"><output id="wavesO"></output></div>
-    <div class="hint">무늬 슬라이더는 손을 뗄 때 텍스처를 다시 굽습니다. 브라우저 생성기는 Python(<code>src/nts/rock.py</code>)과 같은 식이지만 난수열이 달라 같은 seed라도 모양이 다릅니다.</div>
+    <div class="hint">무늬 슬라이더와 기본 모양은 바꿀 때 텍스처를 다시 굽습니다. 브라우저 생성기는 Python(<code>src/nts/rock.py</code>)과 같은 식이지만 난수열이 달라 같은 seed라도 모양이 다릅니다.
+      구가 아닌 모양에서 브라우저는 무늬를 방향으로 정합니다(Python은 3D 공간 무늬, <code>src/nts/shapes.py</code>). 토러스는 Python 측정에만 있습니다.</div>
   </fieldset>
 
   <fieldset class="only-trans"><legend>재질 (반투명)</legend>
@@ -313,12 +322,60 @@ function cubeDir(face, u, v) {
     case 4: return norm([u, -v, 1]); default: return norm([-u, -v, -1]);
   }
 }
-function bakeCube(field, n) {
+// ---- star-shaped base surfaces (same implicit shapes as src/nts/shapes.py); F < 0 inside
+const smin = (a, b, k) => { const h = Math.min(1, Math.max(0, 0.5 + 0.5 * (b - a) / k)); return b + (a - b) * h - k * h * (1 - h); };
+const ROCK_SHAPES = {
+  sphere: p => Math.hypot(...p) - 1,
+  ellipsoid: p => (Math.hypot(p[0] / 1.25, p[1] / 0.8, p[2] / 0.6) - 1) * 0.6,
+  block: p => (Math.pow(Math.abs(p[0]) ** 6 + (Math.abs(p[1]) / 0.75) ** 6 + (Math.abs(p[2]) / 0.55) ** 6, 1 / 6) - 1) * 0.55,
+  column: p => Math.pow((Math.hypot(p[0], p[1]) / 0.5) ** 8 + (p[2] / 1.15) ** 8, 0.125) * 0.5 - 0.5,
+  peanut: p => smin(Math.hypot(p[0] - 0.55, p[1], p[2]) - 0.62, Math.hypot(p[0] + 0.55, p[1], p[2]) - 0.62, 0.35),
+};
+class BaseShape {
+  constructor(name) { this.name = name; this.F = ROCK_SHAPES[name]; }
+  radius(d) {
+    if (this.name === 'sphere') return 1;
+    let lo = 0.2, hi = 2.0;
+    for (let i = 0; i < 26; i++) { const m = 0.5 * (lo + hi); if (this.F(scl(d, m)) < 0) lo = m; else hi = m; }
+    return 0.5 * (lo + hi);
+  }
+  point(d) { return scl(d, this.radius(d)); }
+  grad(p, e = 1e-4) {
+    const g = [0, 0, 0];
+    for (let i = 0; i < 3; i++) { const a = [...p], b = [...p]; a[i] += e; b[i] -= e; g[i] = (this.F(a) - this.F(b)) / (2 * e); }
+    return g;
+  }
+  normal(p) { return norm(this.grad(p)); }
+  shapeOp(p, e = 1e-3) {   // S = P H P / |∇F|, returned as [Sxx, Syy, Szz, Sxy, Sxz, Syz]
+    const g = this.grad(p), gn = Math.hypot(...g), n = scl(g, 1 / gn), H = [[], [], []];
+    for (let i = 0; i < 3; i++) { const a = [...p], b = [...p]; a[i] += e; b[i] -= e;
+      const ga = this.grad(a), gb = this.grad(b); for (let j = 0; j < 3; j++) H[j][i] = (ga[j] - gb[j]) / (2 * e); }
+    const P = [0, 1, 2].map(i => [0, 1, 2].map(j => (i === j ? 1 : 0) - n[i] * n[j]));
+    const S = [0, 1, 2].map(i => [0, 1, 2].map(j => { let s = 0;
+      for (let k = 0; k < 3; k++) for (let m = 0; m < 3; m++) s += P[i][k] * 0.5 * (H[k][m] + H[m][k]) * P[m][j]; return s / gn; }));
+    return [S[0][0], S[1][1], S[2][2], S[0][1], S[0][2], S[1][2]];
+  }
+}
+// detail texture for a base shape: xyz = surface gradient of h on the actual surface, w = h (h indexed by direction)
+function bakeCube(field, shape, n) {
   const out = new Uint16Array(6 * n * n * 4);
   let k = 0;
   for (let f = 0; f < 6; f++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const d = cubeDir(f, (x + 0.5) / n * 2 - 1, (y + 0.5) / n * 2 - 1);
-    const s = field.sample(...d);
+    let s;
+    if (shape.name === 'sphere') s = field.sample(...d);
+    else {
+      const p0 = shape.point(d), nb = shape.normal(p0), eps = 2e-3;
+      const a = Math.abs(nb[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+      const t1 = norm(cross(nb, a)), t2 = cross(nb, t1), g = [0, 0, 0];
+      for (const t of [t1, t2]) {
+        const dp = norm(add(p0, scl(t, eps))), dm = norm(sub(p0, scl(t, eps)));
+        const pp = shape.point(dp), pm = shape.point(dm);
+        const dh = (field.height(...dp) - field.height(...dm)) / dot(sub(pp, pm), t);
+        g[0] += t[0] * dh; g[1] += t[1] * dh; g[2] += t[2] * dh;
+      }
+      s = [g[0], g[1], g[2], field.height(...d)];
+    }
     out[k++] = toHalf(s[0]); out[k++] = toHalf(s[1]); out[k++] = toHalf(s[2]); out[k++] = toHalf(s[3]);
   }
   return out;
@@ -452,58 +509,77 @@ struct Casc { m: mat4x4f, };
 @vertex fn vs_shadow(@location(0) pos: vec3f, @builtin(instance_index) ii: u32) -> @builtin(position) vec4f {
   return casc.m * (inst[ii].model * vec4f(pos, 1.0));
 }`;
-// same logic as gpu/rock_gpu.py
+// same logic as gpu/shape_gpu.py (general base shapes; for the sphere it reduces to gpu/rock_gpu.py)
 const ROCK_SHADOW_WGSL = `
 struct Inst { model: mat4x4f, nrm: mat4x4f, };
-struct RC { m: mat4x4f, l: vec4f, ex: vec4f, ey: vec4f, p: vec4f, };   // p: θ, a, k, rim (CARVE 4/5: depth gain G)
+struct RC { m: mat4x4f, l: vec4f, ex: vec4f, ey: vec4f, p: vec4f, q: vec4f, };
+// p: θ, a, k, depth gain G   q: -, L_max, band restriction for CARVE 1/2, -
 @group(0) @binding(0) var<uniform> rc: RC;
 @group(0) @binding(1) var<storage, read> inst: array<Inst>;
 @group(0) @binding(2) var rock: texture_cube<f32>;
 @group(0) @binding(3) var samp: sampler;
 override CARVE: u32 = 0u;
-struct VO { @builtin(position) p: vec4f, @location(0) w: vec3f, @location(1) @interpolate(flat) ii: u32, };
+struct VO { @builtin(position) p: vec4f, @location(0) p0: vec3f, @location(1) n: vec3f, @location(2) s0: vec3f,
+            @location(3) s1: vec3f, @location(4) @interpolate(flat) ii: u32, };
 @vertex fn vs_depth(@location(0) pos: vec3f, @builtin(instance_index) ii: u32) -> @builtin(position) vec4f {
   return rc.m * (inst[ii].model * vec4f(pos, 1.0));
 }
-@vertex fn vs_carve(@location(0) pos: vec3f, @builtin(instance_index) ii: u32) -> VO {
+@vertex fn vs_carve(@location(0) pos: vec3f, @location(1) nrm: vec3f, @location(2) s0: vec3f, @location(3) s1: vec3f,
+                    @builtin(instance_index) ii: u32) -> VO {
   var o: VO;
-  o.p = rc.m * (inst[ii].model * vec4f(pos * (1.0 + rc.p.z), 1.0));
-  o.w = pos; o.ii = ii; return o;
+  o.p = rc.m * (inst[ii].model * vec4f(pos + rc.p.z * nrm, 1.0));
+  o.p0 = pos; o.n = nrm; o.s0 = s0; o.s1 = s1; o.ii = ii; return o;
+}
+fn blue(nobj: vec3f, ii: u32) -> f32 {
+  let N = inst[ii].nrm;
+  return 0.5 * (dot(normalize(mat3x3f(N[0].xyz, N[1].xyz, N[2].xyz) * nobj), rc.l.xyz) + 1.0);
+}
+fn bumped(x: vec3f, nb: vec3f) -> vec3f {
+  let g = textureSampleLevel(rock, samp, x, 0.0).xyz;
+  return normalize(nb - rc.p.y * (g - dot(g, nb) * nb));
 }
 @fragment fn fs_carve(i: VO) {
-  let w = normalize(i.w);
   let M = inst[i.ii].model;
   let M3 = mat3x3f(M[0].xyz, M[1].xyz, M[2].xyz);
-  let a = rc.p.y;
   let lo = normalize(transpose(M3) * rc.l.xyz);
-  let c = dot(w, lo);
-  let b = (1.0 + rc.p.z) * sqrt(max(1.0 - c * c, 0.0));
-  if (CARVE == 3u) {
-    let h = textureSampleLevel(rock, samp, normalize(w - c * lo), 0.0).w;
-    if (b > 1.0 + a * h) { discard; }
+  let a = rc.p.y;
+  let k = rc.p.z;
+  let n = normalize(i.n);
+  let c = dot(n, lo);
+  let s = sqrt(max(1.0 - c * c, 0.0));
+  var kap = 1e-3;                                    // normal curvature of the base along the light ray
+  if (s > 1e-4) {
+    let t = (lo - c * n) / s;
+    let St = vec3f(i.s0.x * t.x + i.s1.x * t.y + i.s1.y * t.z, i.s1.x * t.x + i.s0.y * t.y + i.s1.z * t.z,
+                   i.s1.y * t.x + i.s1.z * t.y + i.s0.z * t.z);
+    kap = max(dot(t, St), 1e-3);
+  }
+  let delta = k * s - c * c / ((1.0 + s) * kap);     // ray height above the base (sphere: b − 1)
+  if (CARVE >= 3u) {
+    if (delta < -a) { return; }
+    let r = (n - c * lo) / max(s, 1e-4);
+    var dq = (r - n) / kap;
+    let L = length(dq);
+    if (L > rc.q.y) { dq = dq * (rc.q.y / L); }
+    let q = i.p0 + dq;                               // grazing point on the osculating sphere
+    if (CARVE == 3u) {
+      if (delta > a * textureSampleLevel(rock, samp, q, 0.0).w) { discard; }
+      return;
+    }
+    var x = i.p0;
+    var nb = n;
+    if (CARVE == 5u) { x = q; nb = normalize(r); }
+    let d = min(rc.p.w * max(rc.p.x - blue(bumped(x, nb), i.ii), 0.0), a + k);
+    if (delta > k - d) { discard; }
     return;
   }
-  if (CARVE >= 4u) {      // darkness -> carve depth from the outline (gpu/rock_gpu.py)
-    if (b < 1.0 - a) { return; }
-    var q = w;
-    if (CARVE == 5u) { q = normalize(w - c * lo); }
-    let g = textureSampleLevel(rock, samp, q, 0.0);
-    let nq = normalize((1.0 + a * g.w) * q - a * g.xyz);
-    let Nq = inst[i.ii].nrm;
-    let s = 0.5 * (dot(normalize(mat3x3f(Nq[0].xyz, Nq[1].xyz, Nq[2].xyz) * nq), rc.l.xyz) + 1.0);
-    let d = min(rc.p.w * max(rc.p.x - s, 0.0), a + rc.p.z);
-    if (b > 1.0 + rc.p.z - d) { discard; }
-    return;
-  }
-  if (rc.p.w > 0.5 && b < 1.0 - a) { return; }
-  let gh = textureSampleLevel(rock, samp, w, 0.0);
-  let n_obj = normalize((1.0 + a * gh.w) * w - a * gh.xyz);
-  let N = inst[i.ii].nrm;
-  let n = normalize(mat3x3f(N[0].xyz, N[1].xyz, N[2].xyz) * n_obj);
-  let u = dot(n, rc.l.xyz);
-  var score = 0.5 * (u + 1.0);
+  if (rc.q.z > 0.5 && delta < -a) { return; }
+  let nn = bumped(i.p0, n);
+  var score = blue(nn, i.ii);
   if (CARVE == 2u) {
-    let rgb = 0.5 * (vec3f(dot(n, rc.ex.xyz), dot(n, rc.ey.xyz), u) + vec3f(1.0));
+    let N = inst[i.ii].nrm;
+    let nw = normalize(mat3x3f(N[0].xyz, N[1].xyz, N[2].xyz) * nn);
+    let rgb = 0.5 * (vec3f(dot(nw, rc.ex.xyz), dot(nw, rc.ey.xyz), dot(nw, rc.l.xyz)) + vec3f(1.0));
     score = dot(rgb, vec3f(0.2126, 0.7152, 0.0722));
   }
   if (score < rc.p.x) { discard; }
@@ -525,17 +601,17 @@ const GBUF_ROCK_WGSL = COMMON + `
 @group(0) @binding(1) var<storage, read> inst: array<Inst>;
 @group(0) @binding(2) var rock: texture_cube<f32>;
 @group(0) @binding(3) var samp: sampler;
-struct VO { @builtin(position) p: vec4f, @location(0) w: vec3f, @location(1) @interpolate(flat) ii: u32, };
-@vertex fn vs(@location(0) pos: vec3f, @builtin(instance_index) ii: u32) -> VO {
+struct VO { @builtin(position) p: vec4f, @location(0) w: vec3f, @location(1) n: vec3f, @location(2) @interpolate(flat) ii: u32, };
+@vertex fn vs(@location(0) pos: vec3f, @location(1) nrm: vec3f, @builtin(instance_index) ii: u32) -> VO {
   var o: VO;
   o.p = fr.view_proj * (inst[ii].model * vec4f(pos, 1.0));
-  o.w = pos; o.ii = ii; return o;
+  o.w = pos; o.n = nrm; o.ii = ii; return o;
 }
 @fragment fn fs(i: VO) -> @location(0) vec4f {
-  let w = normalize(i.w);
   let a = fr.extra.z;
-  let gh = textureSample(rock, samp, w);
-  let n_obj = normalize((1.0 + a * gh.w) * w - a * gh.xyz);
+  let nb = normalize(i.n);
+  let g = textureSample(rock, samp, i.w).xyz;
+  let n_obj = normalize(nb - a * (g - dot(g, nb) * nb));
   let N = inst[i.ii].nrm;
   return vec4f(normalize(mat3x3f(N[0].xyz, N[1].xyz, N[2].xyz) * n_obj), 3.0);
 }`;
@@ -689,7 +765,8 @@ const cv = $('cv');
 const TRANS_METHODS = ['Opaque (불투명 섀도맵)', 'Const τ (상수 투과율)', 'Thick 2-pass (두께맵)', 'NTS 깊이 경로'];
 const ROCK_METHODS = ['매끈한 저폴리 (현재 방식)', '노멀 깎기: 파란 채널 n·l', '노멀 깎기: RGB 밝기 (원안 그대로)',
                       '높이맵 깎기', '변위 메시 (분할 3 = 정점 밀어내기)',
-                      '노멀 어두움→깊이 깎기 (픽셀 위치의 노멀)', '노멀 어두움→깊이 깎기 (테두리 지점의 노멀)'];
+                      '노멀 어두움→깊이 깎기 (픽셀 위치의 노멀)', '노멀 어두움→깊이 깎기 (테두리 지점의 노멀)',
+                      '노멀 임계치를 테두리 지점에서 (개선안 1만)'];
 const TRANS_VIEWS = [[0, '최종 셰이딩'], [1, '가시도 V (그림자 값)'], [2, '복원한 n·l (차폐물)'], [3, '두께: 2-패스 실측 d'],
                      [4, '두께: NTS 추정 2ρ·n·l'], [5, '오차: V − 해석해 (단일 물체)'], [6, '캐스케이드']];
 const ROCK_VIEWS = [[0, '최종 셰이딩'], [7, '정답(고분할 변위) 그림자와 차이'], [1, '가시도 V (그림자 값)'], [6, '캐스케이드']];
@@ -749,10 +826,14 @@ async function main() {
     { binding: 3, visibility: FS, sampler: { type: 'filtering' } }] });
   const plRock = device.createPipelineLayout({ bindGroupLayouts: [bglRock] });
   const rockDS = { format: SM_FMT, depthWriteEnabled: true, depthCompare: 'less', stencilFront: stRep, stencilBack: stRep };
+  // rock meshes: 12 floats per vertex (position, base normal, shape operator diag, shape operator off-diag)
+  const VB_ROCK_POS = [{ arrayStride: 48, attributes: [{ format: 'float32x3', offset: 0, shaderLocation: 0 }] }];
+  const VB_ROCK = [{ arrayStride: 48, attributes: [0, 1, 2, 3].map(j => ({ format: 'float32x3', offset: 12 * j, shaderLocation: j })) }];
+  const VB_ROCK_PN = [{ arrayStride: 48, attributes: [0, 1].map(j => ({ format: 'float32x3', offset: 12 * j, shaderLocation: j })) }];
   const pipeRock = [device.createRenderPipeline({ layout: plRock, primitive: prim('back'), depthStencil: rockDS,
-    vertex: { module: modRock, entryPoint: 'vs_depth', buffers: VB_POS } })];
+    vertex: { module: modRock, entryPoint: 'vs_depth', buffers: VB_ROCK_POS } })];
   for (const c of [1, 2, 3, 4, 5]) pipeRock[c] = device.createRenderPipeline({ layout: plRock, primitive: prim('back'), depthStencil: rockDS,
-    vertex: { module: modRock, entryPoint: 'vs_carve', buffers: VB_POS },
+    vertex: { module: modRock, entryPoint: 'vs_carve', buffers: VB_ROCK },
     fragment: { module: modRock, entryPoint: 'fs_carve', targets: [], constants: { CARVE: c } } });
   const bglGbuf = device.createBindGroupLayout({ entries: [
     { binding: 0, visibility: VS | FS, buffer: { type: 'uniform' } },
@@ -762,7 +843,7 @@ async function main() {
     vertex: { module: modGbuf, entryPoint: 'vs_gbuf', buffers: VB_FULL }, primitive: prim('back'), depthStencil: gbufDS,
     fragment: { module: modGbuf, entryPoint: 'fs_gbuf', targets: [{ format: 'rgba16float' }] } });
   const pipeGbufRock = device.createRenderPipeline({ layout: plRock,
-    vertex: { module: modGbufRock, entryPoint: 'vs', buffers: VB_POS }, primitive: prim('back'), depthStencil: gbufDS,
+    vertex: { module: modGbufRock, entryPoint: 'vs', buffers: VB_ROCK_PN }, primitive: prim('back'), depthStencil: gbufDS,
     fragment: { module: modGbufRock, entryPoint: 'fs', targets: [{ format: 'rgba16float' }] } });
   const bglLight = device.createBindGroupLayout({ entries: [
     { binding: 0, visibility: FS, buffer: { type: 'uniform' } },
@@ -782,7 +863,7 @@ async function main() {
   const frameUBO = device.createBuffer({ size: 148 * 4, usage: UB.UNIFORM | UB.COPY_DST });
   const cascUBO = [0, 1, 2, 3].map(() => device.createBuffer({ size: 64, usage: UB.UNIFORM | UB.COPY_DST }));
   // rock shadow uniforms: [side A, B, GT][cascade]
-  const rockUBO = [0, 1, 2].map(() => [0, 1, 2, 3].map(() => device.createBuffer({ size: 128, usage: UB.UNIFORM | UB.COPY_DST })));
+  const rockUBO = [0, 1, 2].map(() => [0, 1, 2, 3].map(() => device.createBuffer({ size: 144, usage: UB.UNIFORM | UB.COPY_DST })));
 
   // ---- timestamps
   const QN = 2 * (3 * 4 + 4 + 2);
@@ -826,9 +907,9 @@ async function main() {
   }
   function commitRockGen() {
     rockGen = { seed: +$('rseed').value, cells: +$('cells').value, crack: +$('crack').value, waves: +$('waves').value,
-                lump: 1.0, crackWidth: 0.15, warp: 0.12 };
+                lump: 1.0, crackWidth: 0.15, warp: 0.12, shape: $('rshape').value };
   }
-  for (const id of ['rseed', 'cells', 'crack', 'waves']) $(id).addEventListener('change', commitRockGen);
+  for (const id of ['rseed', 'cells', 'crack', 'waves', 'rshape']) $(id).addEventListener('change', commitRockGen);
   $('scene').addEventListener('change', applyKind);
 
   function readUI() {
@@ -856,7 +937,7 @@ async function main() {
     const kap = 2 * S.sigma * S.rho;
     $('kappaHint').textContent = `κ = 2σρ = ${kap.toFixed(2)} → 정면(n·l=1) 투과율 ${Math.exp(-kap).toFixed(3)}. 구 형상이면 ρ = 반지름(단일 물체는 1)이 정답입니다.`;
     const tris = 20 * Math.pow(4, S.lod);
-    $('rockHint').textContent = `θ는 파란 채널 (n·l+1)/2 또는 RGB 밝기 기준. θ = 0.5는 n·l = 0. 어두움→깊이 깎기: 깎는 깊이 = min(G·(θ − 파란 채널), a + k), 바깥 윤곽에서 안쪽으로 잼. 변위 메시: 돌 하나당 ${tris.toLocaleString()} 삼각형 (저폴리 원본 1,280; 분할 3이면 원본 정점만 높이로 밀어낸 것). 정답 보기는 분할 ${GT_LOD[S.scene] || 6} 사용.`;
+    $('rockHint').textContent = `θ는 파란 채널 (n·l+1)/2 또는 RGB 밝기 기준. θ = 0.5는 n·l = 0. 어두움→깊이 깎기: 깎는 깊이 = min(G·(θ − 파란 채널), a + k), 바깥 윤곽에서 안쪽으로 잼. 개선안 1만: 테두리 지점의 노멀이 θ보다 어두우면 테두리 띠 전체를 깎음. 구가 아닌 모양에서는 광선 방향의 곡률로 만든 접촉구로 테두리 지점을 찾습니다(평평한 면에서는 근사가 나쁨). 변위 메시: 돌 하나당 ${tris.toLocaleString()} 삼각형 (저폴리 원본 1,280; 분할 3이면 원본 정점만 높이로 밀어낸 것). 정답 보기는 분할 ${GT_LOD[S.scene] || 6} 사용.`;
     updateLegend();
   }
 
@@ -886,12 +967,13 @@ async function main() {
     if (rock && rock.key === key) return;
     $('busy').style.display = 'block';
     const field = new RockField(rockGen);
+    const shape = new BaseShape(rockGen.shape);
     const N = 256;
-    const data = bakeCube(field, N);
+    const data = bakeCube(field, shape, N);
     rock && rock.cube.destroy();
     const cube = device.createTexture({ size: [N, N, 6], format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
     device.queue.writeTexture({ texture: cube }, data, { bytesPerRow: N * 8, rowsPerImage: N }, [N, N, 6]);
-    rock = { key, field, cube, view: cube.createView({ dimension: 'cube' }), hcache: new Map() };
+    rock = { key, field, shape, cube, view: cube.createView({ dimension: 'cube' }), hcache: new Map(), base: new Map() };
     for (const k in rockMeshes) { rockMeshes[k].vb.destroy(); rockMeshes[k].ib.destroy(); }
     rockMeshes = {}; bgCache = {};
     $('busy').style.display = 'none';
@@ -902,7 +984,20 @@ async function main() {
     for (const k in rockMeshes) if (k.startsWith(`disp${lod}@`) && kind === 'disp') {
       rockMeshes[k].vb.destroy(); rockMeshes[k].ib.destroy(); delete rockMeshes[k]; }
     const ico = icosphere(lod);
-    let vb = ico.vb;
+    if (!rock.base.has(lod)) {     // base surface: position, normal, shape operator (12 floats per vertex)
+      const B = new Float32Array(ico.nv * 12);
+      for (let i = 0; i < ico.nv; i++) {
+        const d = [ico.vb[i * 6], ico.vb[i * 6 + 1], ico.vb[i * 6 + 2]];
+        const p = rock.shape.point(d);
+        const n = rock.shape.name === 'sphere' ? d : rock.shape.normal(p);
+        const So = rock.shape.name === 'sphere'
+          ? [1 - d[0] * d[0], 1 - d[1] * d[1], 1 - d[2] * d[2], -d[0] * d[1], -d[0] * d[2], -d[1] * d[2]]
+          : (lod === 3 ? rock.shape.shapeOp(p) : [0, 0, 0, 0, 0, 0]);   // only the low-poly carve mesh needs it
+        B.set([...p, ...n, ...So], i * 12);
+      }
+      rock.base.set(lod, B);
+    }
+    let vb = rock.base.get(lod);
     if (kind === 'disp') {
       if (!rock.hcache.has(lod)) {
         const h = new Float32Array(ico.nv);
@@ -910,8 +1005,8 @@ async function main() {
         rock.hcache.set(lod, h);
       }
       const h = rock.hcache.get(lod);
-      vb = new Float32Array(ico.vb);
-      for (let i = 0; i < ico.nv; i++) { const r = 1 + S.amp * h[i]; vb[i * 6] *= r; vb[i * 6 + 1] *= r; vb[i * 6 + 2] *= r; }
+      vb = new Float32Array(vb);
+      for (let i = 0; i < ico.nv; i++) for (let j = 0; j < 3; j++) vb[i * 12 + j] += S.amp * h[i] * vb[i * 12 + 3 + j];
     }
     const m = { vb: bufferFrom(vb, UB.VERTEX), ib: bufferFrom(ico.ib, UB.INDEX), nIdx: ico.ib.length, tris: ico.tris };
     rockMeshes[key] = m;
@@ -995,6 +1090,7 @@ async function main() {
     if (m === 4) return [0, 0, 0, 0, rockMesh('disp', S.lod)];
     if (m === 3) return [3, 0, S.amp * 1.0, 0, rockMesh('base', 3)];
     if (m === 5 || m === 6) return [m - 1, S.theta, S.inflate, S.gain, rockMesh('base', 3)];
+    if (m === 7) return [5, S.theta, S.inflate, 1e4, rockMesh('base', 3)];
     return [m, S.theta, S.inflate, S.rim ? 1 : 0, rockMesh('base', 3)];
   }
 
@@ -1020,9 +1116,10 @@ async function main() {
       const m = new Float32Array(16); packCM(cs.mats[c], m, 0); device.queue.writeBuffer(cascUBO[c], 0, m);
       if (S.kind === 'rock') {
         [S.mA, S.mB, 4].forEach((meth, side) => {
-          const [, th, k, rim] = rockParams(meth);
-          const R = new Float32Array(32); packCM(cs.mats[c], R, 0);
-          R.set([...l, 0], 16); R.set([...cs.ex, 0], 20); R.set([...cs.ey, 0], 24); R.set([th, S.amp, k, rim], 28);
+          const [carve, th, k, rim] = rockParams(meth);
+          const R = new Float32Array(36); packCM(cs.mats[c], R, 0);
+          R.set([...l, 0], 16); R.set([...cs.ex, 0], 20); R.set([...cs.ey, 0], 24);
+          R.set([th, S.amp, k, carve >= 4 ? rim : 0], 28); R.set([0, 0.6, carve <= 2 ? rim : 0, 0], 32);
           device.queue.writeBuffer(rockUBO[side][c], 0, R);
         });
       }

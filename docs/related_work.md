@@ -1,4 +1,9 @@
-# 선행 연구 조사 (1차 2026-11-07, 본문·특허 2차 2026-11-08)
+# 선행 연구 조사 (1차 2026-11-07, 본문·특허 2차·3차 2026-11-08)
+
+> **3차 확인 (요약).** 남은 문헌을 모두 다시 시도했다. Prism POM(1쪽 포스터)과 VDM은 표면 위 자기 그림자만 다룬다.
+> Unreal의 Shadow Pass Switch로도 섀도 패스 전용 깎기·정점 변위를 만들 수 있다. 438건 특허 질의 전체와 KIPRIS 126건에서
+> 노멀·높이 텍스처로 캐스트 섀도 윤곽을 바꾸는 청구는 찾지 못했다. 구가 아닌 모양으로 넓힐 때 쓴 "광선 방향 곡률 보간"은 VDM(2003)에 선례가 있다.
+> 상세는 맨 아래 "3차 확인" 절.
 
 > **2차 확인에서 바뀐 것 (요약).** 1차 때 "릴리프 매핑·POM 계열은 카메라 시점만 다룬다"고 정리했는데, **틀렸다.**
 > Oliveira & Policarpo의 기술 보고서 RP-351(2005)은 실루엣을 바로잡은 릴리프 매핑을 **일반 섀도맵으로 렌더링**한다.
@@ -131,3 +136,34 @@
 - [Silhouette Clipping (PDF)](https://hhoppe.com/silclip.pdf), [프로젝트 페이지](https://hhoppe.com/proj/silclip/)
 - [three.js NodeMaterial 문서](https://threejs.org/docs/pages/NodeMaterial.html)
 - [Google Patents](https://patents.google.com/) (질의는 위 표)
+
+## 3차 확인 (2026-11-08): 남은 문헌 전부
+
+방법은 2차와 같다(PDF 본문을 뽑아 "shadow" 검색). 2차에서 남긴 항목을 모두 다시 시도했다.
+
+| 대상 | 확인 결과 |
+|---|---|
+| Dachsbacher & Tatarchuk, *Prism Parallax Occlusion Mapping with Accurate Silhouette Generation* (I3D 2007) | HAL·CORE는 봇 차단이라 AMD 개발자 사이트에 올라 있던 PDF의 웹 아카이브 사본을 읽었다. **1쪽짜리 포스터 초록**이다. 그림자는 2절 "Shadows and Ambient Occlusion"뿐이고, 높이맵 수평각 근사로 **표면 위 자기 그림자**를 계산한다. 다른 물체에 드리우는 그림자나 섀도맵 언급은 없다 |
+| Wang et al., *View-Dependent Displacement Mapping* (SIGGRAPH 2003) | 그림자는 **자기 그림자**(빛 방향 VDM 값과 높이 비교)다. 캐스트 섀도는 다루지 않는다. 다만 곡면 위 실루엣을 위해 **정점마다 주곡률을 두고, 보는 방향의 곡률을 픽셀마다 보간해** 쓴다. 이 저장소가 구가 아닌 모양에서 쓴 "광선 방향 곡률로 접촉구 만들기"(백서 §A10)와 같은 발상이다(그쪽은 카메라 실루엣용, 사전계산 5D 표) |
+| GPU Gems 2 8장 (Donnelly, 거리 함수 변위 매핑) | 그림자 언급 없음. 실루엣은 다각형 그대로라고 본문이 밝힌다 |
+| GPU Gems 3 18장 (Policarpo & Oliveira, Relaxed Cone Stepping) | 자기 그림자는 명시. z 버퍼를 보정하면 섀도맵과 함께 쓸 수 있다고 한 줄 쓴다(다른 물체 그림자에 대한 절차는 없음). 실루엣 보정은 RP-351로 미룬다 |
+| GPU Gems 3 4장 (SpeedTree) | 잎 그림자는 섀도맵에 광원을 향하게 돌려 그린다. 섀도 패스 discard·알파 테스트 언급은 없다 |
+| Unreal Engine **Shadow Pass Switch** | 공식 Python API 문서에 `MaterialExpressionShadowReplace`(표시 이름 ShadowPassSwitch)로 있다(설명은 이름뿐). 커뮤니티 해설(Unreal Directive)은 섀도 패스에서만 다른 값을 넣을 수 있고, 그림자 모양을 바꾸는 입력은 Opacity Mask, World Position Offset, Pixel Depth Offset이라고 쓴다. **즉 Unreal에서도 "섀도 패스에서만 깎기"와 "섀도 패스에서만 정점 변위"를 머티리얼로 만들 수 있다.** three.js와 같은 결론 |
+| Google Patents 438건 질의 (2차의 2번 질의) | **전체 438건**의 제목·요약 조각을 내려받아 걸렀다. 렌더링·그림자 관련으로 보이는 29건 중 7건은 요약과 첫 청구항까지 읽었다(CN112002004A, WO2022227996A1, CN116310038A, CN112316420A, CN112184575B, CN121147383A, US20260072579A1). 노멀·높이 텍스처 값으로 캐스트 섀도 윤곽을 깎는 청구는 없었다. CN116310038A는 테셀레이션 후 높이맵으로 정점을 미는 일반 변위 렌더링이다 |
+| Google Patents 추가 질의 4개 (광원 공간 노멀, 섀도 + 높이맵 + discard + 윤곽, 일본어) | 서버가 503(요청 제한)을 반복해 **실행하지 못했다** |
+| KIPRIS (한국) | `그림자*(노멀맵+법선맵+"노멀 맵"+"법선 맵")` 국내 126건 전체 제목을 걸렀다. 렌더링 분류(G06T15/17/19) 47건 중 관련 가능성이 있는 7건의 요약을 읽었다(탄흔 노멀맵 음영, 2D 일러스트 표면 처리, 하이폴리 베이크 노멀로 정점 조명, 의사 법선 등). **그림자 윤곽을 바꾸는 건은 없었다.** 두 번째 질의 `(그림자맵+섀도우맵+…)*(노멀+법선+높이맵+변위맵+하이트맵)`은 3,005건이라 관련도 상위 30건만 봤고 해당 없음. 해외(한글) 381건은 보지 않았다 |
+| 읽지 못함 | Generalized Displacement Maps(2004), Shell Maps(2005) 본문, ENB 문서(리다이렉트 반복), J-PlatPat(일본) |
+
+### 3차 확인 후 판단
+
+- 2차 판단은 바뀌지 않는다. **높이 기반 방식은 선례(RP-351)와 표준 기능(three.js, Unreal)이 있고, 원안(노멀 이미지의 어두움으로 깎기)은 이번에도 선례를 찾지 못했다.**
+- 새로 알게 된 것: 구가 아닌 모양으로 넓히려고 쓴 "광선 방향 곡률 보간"에도 VDM(2003)이라는 선례가 있다. 이 저장소의 일반화는 새 기법이 아니라 그 발상을 그림자 패스의 한 번 조회 판정에 옮긴 것이다.
+- 여전히 특허 조사(clearance)는 아니다. 특허 검색은 표본이고, Google 추가 질의와 일본 특허는 보지 못했다.
+
+### 3차 확인 출처
+
+- [Prism POM 포스터 (AMD 사이트의 웹 아카이브 사본)](https://web.archive.org/web/20160304083340/http://developer.amd.com/wordpress/media/2012/10/Dachsbacher-Tatarchuk-Prism_Parallax_Occlusion_Mapping_with_Accurate_Silhouette_Generation(SI3D07).pdf)
+- [View-Dependent Displacement Mapping (PDF)](https://cg.cs.tsinghua.edu.cn/papers/sig2003.pdf)
+- [GPU Gems 2 8장](https://developer.nvidia.com/gpugems/gpugems2/part-i-geometric-complexity/chapter-8-pixel-displacement-mapping-distance-functions), [GPU Gems 3 18장](https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-18-relaxed-cone-stepping-relief-mapping), [GPU Gems 3 4장](https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-4-next-generation-speedtree-rendering)
+- [Unreal Python API: MaterialExpressionShadowReplace](https://dev.epicgames.com/documentation/en-us/unreal-engine/python-api/class/MaterialExpressionShadowReplace), [Unreal Directive: Shadow Pass Switch](https://unrealdirective.com/tips/shadow-pass-switch/)
+- [KIPRIS](https://www.kipris.or.kr/) (질의는 위 표)
