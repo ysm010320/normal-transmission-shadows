@@ -1,4 +1,10 @@
-# 선행 연구 조사 (2026-11-07)
+# 선행 연구 조사 (1차 2026-11-07, 본문·특허 2차 2026-11-08)
+
+> **2차 확인에서 바뀐 것 (요약).** 1차 때 "릴리프 매핑·POM 계열은 카메라 시점만 다룬다"고 정리했는데, **틀렸다.**
+> Oliveira & Policarpo의 기술 보고서 RP-351(2005)은 실루엣을 바로잡은 릴리프 매핑을 **일반 섀도맵으로 렌더링**한다.
+> 그래서 릴리프 디테일이 **다른 물체에 드리우는 그림자**에도 나온다고 본문에 적고, 그 장면 그림도 싣고 있다.
+> 즉 "높이장으로 저폴리 캐스터의 그림자 윤곽을 바로잡는다"는 목표에는 2005년 선례가 있다.
+> 원안(노멀 이미지의 어두움으로 깎기)은 2차 확인에서도 선례를 찾지 못했다. 상세는 맨 아래 "2차 확인" 절.
 
 **범위와 한계.** 웹 검색 13회로 확인한 범위다. 대부분 초록, 문서 페이지, 포럼 글만 읽었고 논문 본문은 읽지 않았다.
 그래서 아래의 "찾지 못함"은 "없음"이 아니다. 공개 전에는 논문 본문과 특허를 다시 확인해야 한다.
@@ -22,12 +28,12 @@
 |---|---|---|
 | Max, *Horizon Mapping* (1986/1988) | 범프맵 표면 안에서 요철끼리 드리우는 **자기 그림자**를 수평각 표로 계산 | 표면 안 그림자다. 다른 물체에 드리우는 그림자 윤곽은 다루지 않는다 |
 | Sander, Gu, Gortler, Hoppe, Snyder, *Silhouette Clipping* (SIGGRAPH 2000) | 원본을 감싸는 거친 메시(progressive hull)를 그린 뒤, 원본에서 뽑은 실루엣으로 스텐실 클리핑해 **카메라 시점 실루엣**을 원본과 같게 만든다 | 높이맵 깎기의 "부풀린 프록시를 그린 뒤 정답 윤곽 밖을 깎는다"는 구조가 같다. 다만 이 논문은 카메라 시점이고, 정확한 원본 메시와 실루엣 추출이 필요하다. 높이맵 한 번 조회로 하지 않는다 |
-| Policarpo, Oliveira, Comba, *Real-Time Relief Mapping on Arbitrary Polygonal Surfaces* (I3D 2005); Oliveira & Policarpo, 실루엣 보정 기술 보고서 (2005) | 높이장 레이마칭으로 표면 깊이, 자기 차폐, **자기 그림자**, 실루엣 보정 | 그림자 언급은 표면에 지는 그림자다. 다른 물체에 드리우는 윤곽은 확인하지 못했다(본문 미확인) |
+| Policarpo, Oliveira, Comba, *Real-Time Relief Mapping on Arbitrary Polygonal Surfaces* (I3D 2005); Oliveira & Policarpo, 실루엣 보정 기술 보고서 RP-351 (2005) | 높이장 레이마칭으로 표면 깊이, 자기 차폐, **자기 그림자**, 실루엣 보정 | **2차 확인으로 정정:** I3D 2005는 자기 그림자만 다룬다. 그러나 RP-351은 실루엣 보정 + 깊이 보정한 릴리프를 섀도맵으로 그려 **다른 물체에 드리우는 그림자**까지 보여 준다 (아래 2차 확인 절) |
 | Brawley & Tatarchuk, POM (ShaderX3, 2005); Dachsbacher & Tatarchuk, *Prism POM with Accurate Silhouette Generation* (I3D 2007) | 시차 차폐 매핑. 프리즘으로 **카메라 시점 실루엣**까지 정확하게 | 카메라 시점 |
 | Wang et al., *View-Dependent Displacement Mapping* (2003), *Generalized Displacement Maps* (EGSR 2004); Porumbescu et al., *Shell Maps* (2005) | 미세 구조를 사전 계산으로 실시간 렌더링, 실루엣 포함 | 카메라 시점. 그림자 처리 방식은 확인하지 못함 |
 | CryEngine *Silhouette POM* (엔진 기능) | POM과 테셀레이션의 중간. 메시 외곽을 바꾼다 | 문서상 목적은 자기 그림자와 외곽이다. 캐스트 섀도에 대한 설명은 찾지 못함 |
 
-**정리:** 사용자 지적이 맞다. 이 계열은 "보이는 표면을 속이는" 기법이다. 다른 물체 위의 그림자 윤곽을 목표로 하지 않는다.
+**정리 (2차에서 정정):** 이 계열의 주목적은 "보이는 표면을 속이는" 것이다. 다만 실루엣까지 바로잡은 변형(RP-351)은 광원 시점으로 그리면 그대로 캐스트 섀도 윤곽도 바로잡는다. "그림자 윤곽은 다루지 않는다"는 1차 정리는 틀렸다.
 
 ## (B) 그림자 쪽
 
@@ -68,8 +74,8 @@
 | 문제 (노멀맵 디테일이 캐스트 섀도에 안 나옴) | 알려진 한계. 엔진 문서와 포럼에서 반복해서 언급된다 |
 | 섀도 패스 discard로 캐스터 깎기 | 표준 메커니즘 (알파 테스트 섀도) |
 | 정점 밀어내기 / 고분할 변위 섀도 | 표준 (디스플레이스먼트 매핑, 섀도 프록시 LOD) |
-| **광원 시점 노멀 이미지의 어두움으로 깎기 (원안)** | 이 조사 범위에서 **선례를 찾지 못함**. 다만 측정상 정확하지 않다 (백서 §A5) |
-| **높이 한 번 조회로 광선이 스치는 테두리에서 깎기 + 부풀린 프록시 (높이맵 깎기)** | 구조는 Silhouette Clipping(2000)과 닮았다. 섀도 패스에서 높이장으로 캐스터를 깎는 발상은 Three.js POM 커뮤니티 문서에 비슷한 언급이 있다(미검증). 이 판정식 자체는 찾지 못했다 |
+| **광원 시점 노멀 이미지의 어두움으로 깎기 (원안)**, 어두움→깊이 변형 포함 | 1·2차 조사 범위(논문 본문 일부, Google Patents 4개 질의)에서 **선례를 찾지 못함**. 다만 측정상 정확하지 않다 (백서 §A5, §A5.1) |
+| **높이 한 번 조회로 광선이 스치는 테두리에서 깎기 + 부풀린 프록시 (높이맵 깎기)** | **목표와 큰 틀에는 선례가 있다:** RP-351(2005)은 실루엣 보정 릴리프 매핑(높이장 레이마칭, 빗나간 광선은 discard)을 섀도맵에 그려 캐스트 섀도 윤곽을 바로잡는다. 구조는 Silhouette Clipping(2000)과도 닮았다. 남는 차이는 레이마칭 대신 볼록 프록시에서 높이 **한 번** 조회로 판정한다는 근사뿐이다 |
 | 제2부: 깊이 기울기 n·l → 볼록체 두께 → 반투명 캐스트 섀도 | 이 조사 범위에서 찾지 못함 |
 
 ## 다음에 확인할 것
@@ -98,3 +104,30 @@
 - [Khronos 포럼: Alpha discard is very slow](https://community.khronos.org/t/alpha-discard-is-very-slow/111004), [Khronos 포럼: alpha test & early-z](https://community.khronos.org/t/alpha-test-early-z-confusion/41598)
 - [Translucent Shadow Maps (EG DL)](https://diglib.eg.org/handle/10.2312/EGWR.EGWR03.197-201), [McGuire & Enderton 2011 (PDF)](https://research.nvidia.com/sites/default/files/pubs/2011-02_Colored-Stochastic-Shadow/McGuireI3D11Shadows.pdf)
 - [Norm2Tex (Frankot–Chellappa 적분 언급)](https://arxiv.org/pdf/2609.25398), [ComfyUI ChordNormalToHeight](https://www.runcomfy.com/comfyui-nodes/ComfyUI-Chord/chord-normal-to-height), [Nexus Mods 노멀→높이 변환기](https://nexusmods.com/skyrimspecialedition/articles/7202), [Adobe 특허 US11450078B2](https://patents.google.com/patent/US11450078B2/en)
+
+## 2차 확인 (2026-11-08): 본문과 특허
+
+방법: 논문 PDF를 받아 `pdftotext`로 본문을 뽑고 "shadow"를 검색해 해당 절을 읽었다. 특허는 Google Patents 검색(JSON 응답)으로 4개 질의를 돌렸다.
+
+| 대상 | 확인 결과 |
+|---|---|
+| Oliveira & Policarpo, *An Efficient Representation for Surface Details*, UFRGS RP-351 (2005) | §3은 높이장을 물체 표면에 맞게 변형해, 높이장을 **빗나간 광선은 실루엣이므로 discard**한다. §3.5 "Depth Correction and Shadows"는 Z를 보정해 **섀도맵 알고리즘을 지원**하고, 그림 13 캡션은 "다른 장면 물체에 드리운 그림자"다. 결과 절에도 다른 폴리곤 물체 위의 그림자가 맞게 나온다고 쓴다. 섀도맵은 1024². **→ 높이장 기반으로 캐스트 섀도 윤곽을 바로잡는 선례.** 레이마칭(선형+이진 탐색)이라 높이맵 깎기의 "한 번 조회"보다 비싸다 |
+| Policarpo, Oliveira, Comba, I3D 2005 | 그림 1 캡션부터 "per-pixel lighting and self-shadowing". 그림자는 표면 스스로의 그림자(자기 그림자)다. 실루엣은 다각형 그대로라고 RP-351이 지적한다 |
+| Sander et al., *Silhouette Clipping* (SIGGRAPH 2000) | 본문에 "shadow"가 한 번도 나오지 않는다. 저자 프로젝트 페이지의 회고(Hindsights)에만 그림자 생성이 응용 분야가 될 수 있다는 한 줄이 있다 |
+| three.js 공식 `NodeMaterial` 문서 | `castShadowNode`(물체가 그림자를 드리우는 방식을 바꾸는 노드, 예제에 프래그먼트별 `discard`가 있다), `maskShadowNode`(그림자 마스크), `castShadowPositionNode`(섀도맵 투영에 쓰는 정점 위치를 덮어씀)가 있다. **섀도 패스 깎기와 섀도 패스 정점 변위가 공식 API로 존재한다**는 근거다. 높이맵·POM으로 그림자를 깎는 공식 예제는 이 문서에서 찾지 못했다 |
+| 특허 (Google Patents) | 질의: ("shadow map")("normal map")(silhouette) → 4건, ("shadow")("normal map")(discard OR "alpha test")(threshold) → 438건 중 일부만 확인, ("shadow pass")("height map" OR "displacement map")(silhouette OR outline) → 2건, ("cast shadow")("normal map")("low polygon" OR "low-poly" OR proxy) → 0건. **노멀(또는 높이) 텍스처 값으로 캐스트 섀도 윤곽을 깎거나 바꾸는 청구는 확인한 범위에 없었다.** 438건 질의는 일부만 읽었으므로 이것은 표본 확인이지 특허 조사(clearance)가 아니다 |
+| 읽지 못함 | Dachsbacher & Tatarchuk 2007 (HAL이 봇 차단), Unreal "Shadow Pass Switch" 문서 (클라이언트 렌더링이라 본문이 비어 옴), ENB "Normal Mapping Shadows" (리다이렉트 반복). Wang et al. 2003/2004, GPU Gems/Pro 해당 장은 이번에도 열어 보지 못했다 |
+
+### 2차 확인 후 판단
+
+- **높이맵 기반 방식(높이맵 깎기, 정점 변위)은 새롭지 않다.** 목표(캐스트 섀도 윤곽에 높이 디테일)도, 수단(섀도 패스 discard·정점 변위)도 선례나 표준 API가 있다.
+  이 저장소의 기여는 "같은 비용대에서 어느 쪽이 얼마나 맞는가"를 측정한 데 있다.
+- **원안(노멀 이미지 어두움 → 깎기)은 여전히 선례를 찾지 못했다.** 다만 측정상 정답을 재현하지 못하므로, 신규성이 있더라도 쓸모는 "노멀맵만 있는 에셋의 스타일 효과"로 제한된다.
+- 남은 확인: Prism POM 본문(브라우저에서 직접), Unreal Shadow Pass Switch 공식 문서, 438건 특허 질의 전체, 한국·일본 특허(KIPRIS, J-PlatPat).
+
+### 2차 확인 출처
+
+- [Oliveira & Policarpo, RP-351 (PDF)](https://www.inf.ufrgs.br/~oliveira/pubs_files/Oliveira_Policarpo_RP-351_Jan_2005.pdf), [Policarpo et al. I3D 2005 (PDF)](https://www.inf.ufrgs.br/~oliveira/pubs_files/Policarpo_Oliveira_Comba_RTRM_I3D_2005.pdf), [Relief Texture Mapping 페이지](https://www.inf.ufrgs.br/~oliveira/RTM.html)
+- [Silhouette Clipping (PDF)](https://hhoppe.com/silclip.pdf), [프로젝트 페이지](https://hhoppe.com/proj/silclip/)
+- [three.js NodeMaterial 문서](https://threejs.org/docs/pages/NodeMaterial.html)
+- [Google Patents](https://patents.google.com/) (질의는 위 표)

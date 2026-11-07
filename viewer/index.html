@@ -115,6 +115,7 @@ input[type=range] { accent-color: var(--accent); }
     <div class="row"><label for="theta">임계치 θ</label><input type="range" id="theta" min="0.2" max="0.8" step="0.005" value="0.45"><output id="thetaO"></output></div>
     <label class="check"><input type="checkbox" id="rim" checked> 깎기를 테두리 띠로 제한 (영역 지정)</label>
     <div class="row"><label for="inflate">부풀림 k</label><input type="range" id="inflate" min="0" max="0.2" step="0.005" value="0"><output id="inflateO"></output></div>
+    <div class="row"><label for="gain">깊이 배율 G</label><input type="range" id="gain" min="0.25" max="6" step="0.25" value="2"><output id="gainO"></output></div>
     <div class="row"><label for="lod">변위 메시 분할</label><input type="range" id="lod" min="2" max="6" step="1" value="3"><output id="lodO"></output></div>
     <div class="hint" id="rockHint"></div>
     <div class="row"><label for="rseed">무늬 seed</label><input type="range" id="rseed" min="1" max="30" step="1" value="1"><output id="rseedO"></output></div>
@@ -454,7 +455,7 @@ struct Casc { m: mat4x4f, };
 // same logic as gpu/rock_gpu.py
 const ROCK_SHADOW_WGSL = `
 struct Inst { model: mat4x4f, nrm: mat4x4f, };
-struct RC { m: mat4x4f, l: vec4f, ex: vec4f, ey: vec4f, p: vec4f, };   // p: θ, a, k, rim
+struct RC { m: mat4x4f, l: vec4f, ex: vec4f, ey: vec4f, p: vec4f, };   // p: θ, a, k, rim (CARVE 4/5: depth gain G)
 @group(0) @binding(0) var<uniform> rc: RC;
 @group(0) @binding(1) var<storage, read> inst: array<Inst>;
 @group(0) @binding(2) var rock: texture_cube<f32>;
@@ -480,6 +481,18 @@ struct VO { @builtin(position) p: vec4f, @location(0) w: vec3f, @location(1) @in
   if (CARVE == 3u) {
     let h = textureSampleLevel(rock, samp, normalize(w - c * lo), 0.0).w;
     if (b > 1.0 + a * h) { discard; }
+    return;
+  }
+  if (CARVE >= 4u) {      // darkness -> carve depth from the outline (gpu/rock_gpu.py)
+    if (b < 1.0 - a) { return; }
+    var q = w;
+    if (CARVE == 5u) { q = normalize(w - c * lo); }
+    let g = textureSampleLevel(rock, samp, q, 0.0);
+    let nq = normalize((1.0 + a * g.w) * q - a * g.xyz);
+    let Nq = inst[i.ii].nrm;
+    let s = 0.5 * (dot(normalize(mat3x3f(Nq[0].xyz, Nq[1].xyz, Nq[2].xyz) * nq), rc.l.xyz) + 1.0);
+    let d = min(rc.p.w * max(rc.p.x - s, 0.0), a + rc.p.z);
+    if (b > 1.0 + rc.p.z - d) { discard; }
     return;
   }
   if (rc.p.w > 0.5 && b < 1.0 - a) { return; }
@@ -675,7 +688,8 @@ const $ = id => document.getElementById(id);
 const cv = $('cv');
 const TRANS_METHODS = ['Opaque (불투명 섀도맵)', 'Const τ (상수 투과율)', 'Thick 2-pass (두께맵)', 'NTS 깊이 경로'];
 const ROCK_METHODS = ['매끈한 저폴리 (현재 방식)', '노멀 깎기: 파란 채널 n·l', '노멀 깎기: RGB 밝기 (원안 그대로)',
-                      '높이맵 깎기', '변위 메시 (분할 3 = 정점 밀어내기)'];
+                      '높이맵 깎기', '변위 메시 (분할 3 = 정점 밀어내기)',
+                      '노멀 어두움→깊이 깎기 (픽셀 위치의 노멀)', '노멀 어두움→깊이 깎기 (테두리 지점의 노멀)'];
 const TRANS_VIEWS = [[0, '최종 셰이딩'], [1, '가시도 V (그림자 값)'], [2, '복원한 n·l (차폐물)'], [3, '두께: 2-패스 실측 d'],
                      [4, '두께: NTS 추정 2ρ·n·l'], [5, '오차: V − 해석해 (단일 물체)'], [6, '캐스케이드']];
 const ROCK_VIEWS = [[0, '최종 셰이딩'], [7, '정답(고분할 변위) 그림자와 차이'], [1, '가시도 V (그림자 값)'], [6, '캐스케이드']];
@@ -737,7 +751,7 @@ async function main() {
   const rockDS = { format: SM_FMT, depthWriteEnabled: true, depthCompare: 'less', stencilFront: stRep, stencilBack: stRep };
   const pipeRock = [device.createRenderPipeline({ layout: plRock, primitive: prim('back'), depthStencil: rockDS,
     vertex: { module: modRock, entryPoint: 'vs_depth', buffers: VB_POS } })];
-  for (const c of [1, 2, 3]) pipeRock[c] = device.createRenderPipeline({ layout: plRock, primitive: prim('back'), depthStencil: rockDS,
+  for (const c of [1, 2, 3, 4, 5]) pipeRock[c] = device.createRenderPipeline({ layout: plRock, primitive: prim('back'), depthStencil: rockDS,
     vertex: { module: modRock, entryPoint: 'vs_carve', buffers: VB_POS },
     fragment: { module: modRock, entryPoint: 'fs_carve', targets: [], constants: { CARVE: c } } });
   const bglGbuf = device.createBindGroupLayout({ entries: [
@@ -824,7 +838,7 @@ async function main() {
       sigma: Math.pow(10, +v('sigma')), rho: +v('rho'), tau: +v('tau'),
       scene: v('scene'), shape: v('shape'), yaw: +v('yaw'), tilt: +v('tilt'),
       nside: +v('nside'), opq: +v('opq'), subdiv: +v('subdiv'),
-      amp: +v('amp'), theta: +v('theta'), rim: $('rim').checked, inflate: +v('inflate'), lod: +v('lod'),
+      amp: +v('amp'), theta: +v('theta'), rim: $('rim').checked, inflate: +v('inflate'), lod: +v('lod'), gain: +v('gain'),
       az: +v('az'), el: +v('el'), res: +v('res'), casc: +v('casc'), pcf: +v('pcf'),
       maxdz: +v('maxdz'), bias: +v('bias'), noff: +v('noff') });
     if (S.scene === 'rocks' && S.nside > 40) { $('nside').value = 40; S.nside = 40; }
@@ -834,7 +848,7 @@ async function main() {
     set('subdiv', S.subdiv); set('az', S.az + '°'); set('el', S.el + '°'); set('casc', S.casc);
     set('pcf', S.pcf === 0 ? '1×1' : `${2 * S.pcf + 1}×${2 * S.pcf + 1}`);
     set('maxdz', S.maxdz); set('bias', S.bias); set('noff', S.noff);
-    set('amp', S.amp.toFixed(3)); set('theta', S.theta.toFixed(3)); set('inflate', S.inflate.toFixed(3)); set('lod', S.lod);
+    set('amp', S.amp.toFixed(3)); set('theta', S.theta.toFixed(3)); set('inflate', S.inflate.toFixed(3)); set('lod', S.lod); set('gain', S.gain.toFixed(2));
     set('rseed', v('rseed')); set('cells', v('cells')); set('crack', (+v('crack')).toFixed(2)); set('waves', (+v('waves')).toFixed(2));
     $('rowB').style.display = S.compare ? '' : 'none';
     $('singleCtl').style.display = ['single', 'rock'].includes(S.scene) ? '' : 'none';
@@ -842,7 +856,7 @@ async function main() {
     const kap = 2 * S.sigma * S.rho;
     $('kappaHint').textContent = `κ = 2σρ = ${kap.toFixed(2)} → 정면(n·l=1) 투과율 ${Math.exp(-kap).toFixed(3)}. 구 형상이면 ρ = 반지름(단일 물체는 1)이 정답입니다.`;
     const tris = 20 * Math.pow(4, S.lod);
-    $('rockHint').textContent = `θ는 파란 채널 (n·l+1)/2 또는 RGB 밝기 기준. θ = 0.5는 n·l = 0. 변위 메시: 돌 하나당 ${tris.toLocaleString()} 삼각형 (저폴리 원본 1,280; 분할 3이면 원본 정점만 높이로 밀어낸 것). 정답 보기는 분할 ${GT_LOD[S.scene] || 6} 사용.`;
+    $('rockHint').textContent = `θ는 파란 채널 (n·l+1)/2 또는 RGB 밝기 기준. θ = 0.5는 n·l = 0. 어두움→깊이 깎기: 깎는 깊이 = min(G·(θ − 파란 채널), a + k), 바깥 윤곽에서 안쪽으로 잼. 변위 메시: 돌 하나당 ${tris.toLocaleString()} 삼각형 (저폴리 원본 1,280; 분할 3이면 원본 정점만 높이로 밀어낸 것). 정답 보기는 분할 ${GT_LOD[S.scene] || 6} 사용.`;
     updateLegend();
   }
 
@@ -980,6 +994,7 @@ async function main() {
     if (m === 0) return [0, 0, 0, 0, rockMesh('base', 3)];
     if (m === 4) return [0, 0, 0, 0, rockMesh('disp', S.lod)];
     if (m === 3) return [3, 0, S.amp * 1.0, 0, rockMesh('base', 3)];
+    if (m === 5 || m === 6) return [m - 1, S.theta, S.inflate, S.gain, rockMesh('base', 3)];
     return [m, S.theta, S.inflate, S.rim ? 1 : 0, rockMesh('base', 3)];
   }
 

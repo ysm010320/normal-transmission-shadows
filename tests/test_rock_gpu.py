@@ -51,3 +51,24 @@ def test_carving_never_adds_coverage_without_inflation(setup):
     base = r.coverage(Method("smooth"), R3, 512)
     for m in (Method("carve_blue", theta=0.6), Method("carve_luma", theta=0.5)):
         assert not (r.coverage(m, R3, 512) & ~base).any()
+
+
+def test_depth_carve_stays_in_rim_band_and_rim_sample_is_star_shaped(setup):
+    """Darkness->depth carving: never adds coverage at k = 0, never carves deeper than the amplitude,
+    and reading the normal at the outline point gives one depth per ray (no islands or pits)."""
+    from rock_eval import RES, _Y, _X, _rad
+    from rock_gpu import Method
+    r = setup
+    R3 = np.eye(3)
+    base = r.coverage(Method("smooth"), R3, RES)
+    for rim in (False, True):
+        m = r.coverage(Method("carve_depth", theta=0.65, gain=4.0, rim=rim), R3, RES)
+        assert not (m & ~base).any()
+        assert not (base & ~m & (_rad < 1 - 0.08 - 0.01)).any()
+
+    def broken_rays(rim):
+        cov = r.coverage(Method("carve_depth", theta=0.65, gain=4.0, rim=rim), R3, RES)[_Y, _X]
+        return (((cov[:, 1:] & ~cov[:, :-1]).sum(1) + cov[:, 0]) > 1).mean()
+    # a few rays still cross pixel-thin notches of neighbouring angles (rasterisation), hence not exactly 0
+    local, at_rim = broken_rays(False), broken_rays(True)
+    assert at_rim < 0.03 and at_rim < local / 3

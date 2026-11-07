@@ -5,18 +5,18 @@
   "backend": "Vulkan",
   "wgpu": "0.33.0",
   "os": "Windows-11-10.0.26200-SP0",
-  "date": "2026-11-07T21:26:36",
+  "date": "2026-11-08T00:13:18",
   "rocks": 900,
   "amplitude": 0.08,
   "rounds": 3,
   "frames": 40,
   "smi_start": {
-   "clocks.sm": "345",
+   "clocks.sm": "210",
    "clocks.mem": "405",
-   "temperature.gpu": "40.66",
-   "power.draw": "9.96",
+   "temperature.gpu": "39.34",
+   "power.draw": "7.98",
    "pstate": "P8",
-   "memory.used": "1337"
+   "memory.used": "1565"
   }
  },
  "cube_bytes": 12582912,
@@ -25,85 +25,113 @@
    "res": 1024,
    "cascades": 1,
    "smi": {
-    "clocks.sm": "1957",
+    "clocks.sm": "1987",
     "clocks.mem": "7001",
-    "temperature.gpu": "51.00",
-    "power.draw": "55.06",
+    "temperature.gpu": "50.25",
+    "power.draw": "55.78",
     "pstate": "P0",
-    "memory.used": "1340"
+    "memory.used": "1572"
    },
    "methods": {
     "smooth": {
-     "median": 0.3072,
-     "p10": 0.305152,
-     "p90": 0.408576,
+     "median": 0.306,
+     "p10": 0.303104,
+     "p90": 0.306176,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "carve_blue_rim": {
-     "median": 0.3072,
-     "p10": 0.305152,
-     "p90": 0.4096,
+     "median": 0.303104,
+     "p10": 0.3030048,
+     "p90": 0.30608640000000004,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.625,
-     "inflate": 0.08
+     "inflate": 0.08,
+     "gain": 0.0
     },
     "carve_luma": {
-     "median": 0.30820800000000004,
-     "p10": 0.306016,
-     "p90": 0.4096,
+     "median": 0.304128,
+     "p10": 0.303104,
+     "p90": 0.306176,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.3,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
+    },
+    "carve_depth": {
+     "median": 0.303104,
+     "p10": 0.302944,
+     "p90": 0.306176,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.65,
+     "inflate": 0.08,
+     "gain": 2.0
+    },
+    "carve_depth_rim": {
+     "median": 0.303104,
+     "p10": 0.303104,
+     "p90": 0.306176,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.7,
+     "inflate": 0.0,
+     "gain": 2.0
     },
     "carve_height": {
-     "median": 0.308224,
-     "p10": 0.305152,
-     "p90": 0.30921919999999997,
+     "median": 0.304064,
+     "p10": 0.303104,
+     "p90": 0.306176,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd3": {
-     "median": 0.306176,
-     "p10": 0.303104,
-     "p90": 1.7378304,
+     "median": 0.304128,
+     "p10": 0.301056,
+     "p90": 0.30503040000000003,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd4": {
-     "median": 1.21856,
-     "p10": 1.209344,
-     "p90": 1.7665888000000007,
+     "median": 1.211392,
+     "p10": 1.210368,
+     "p90": 1.626112,
      "tris_per_rock": 5120,
      "mesh_bytes": 92184,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd5": {
-     "median": 5.100544,
-     "p10": 4.837376,
-     "p90": 5.148672,
+     "median": 5.044128,
+     "p10": 4.80256,
+     "p90": 5.0953952000000005,
      "tris_per_rock": 20480,
      "mesh_bytes": 368664,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd6": {
-     "median": 20.301312000000003,
-     "p10": 19.464192,
-     "p90": 20.8731136,
+     "median": 20.164608,
+     "p10": 19.976703999999998,
+     "p90": 20.407296,
      "tris_per_rock": 81920,
      "mesh_bytes": 1474584,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     }
    }
   },
@@ -113,83 +141,111 @@
    "smi": {
     "clocks.sm": "1980",
     "clocks.mem": "7001",
-    "temperature.gpu": "57.00",
-    "power.draw": "63.14",
+    "temperature.gpu": "56.91",
+    "power.draw": "62.96",
     "pstate": "P0",
-    "memory.used": "1328"
+    "memory.used": "1558"
    },
    "methods": {
     "smooth": {
-     "median": 0.810976,
-     "p10": 0.80896,
-     "p90": 1.0261312,
+     "median": 0.8125279999999999,
+     "p10": 0.801792,
+     "p90": 0.8500224000000015,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "carve_blue_rim": {
-     "median": 0.8231999999999999,
-     "p10": 0.8192,
-     "p90": 0.8315904000000001,
+     "median": 0.817152,
+     "p10": 0.809984,
+     "p90": 1.029264,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.625,
-     "inflate": 0.08
+     "inflate": 0.08,
+     "gain": 0.0
     },
     "carve_luma": {
-     "median": 0.854528,
-     "p10": 0.850944,
-     "p90": 0.8880128000000016,
+     "median": 0.838656,
+     "p10": 0.8294368,
+     "p90": 1.0405888,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.3,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
+    },
+    "carve_depth": {
+     "median": 0.808448,
+     "p10": 0.802816,
+     "p90": 1.0138624,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.65,
+     "inflate": 0.08,
+     "gain": 2.0
+    },
+    "carve_depth_rim": {
+     "median": 0.820224,
+     "p10": 0.79872,
+     "p90": 1.0175488,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.7,
+     "inflate": 0.0,
+     "gain": 2.0
     },
     "carve_height": {
-     "median": 0.846752,
-     "p10": 0.839616,
-     "p90": 0.8704,
+     "median": 0.835072,
+     "p10": 0.8191904000000001,
+     "p90": 1.0458112,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd3": {
-     "median": 0.822736,
-     "p10": 0.802816,
-     "p90": 0.8548064000000015,
+     "median": 0.850944,
+     "p10": 0.8283136000000001,
+     "p90": 1.0642432,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd4": {
-     "median": 3.186688,
-     "p10": 3.156992,
-     "p90": 3.3864704,
+     "median": 3.352992,
+     "p10": 3.142656,
+     "p90": 3.3854463999999997,
      "tris_per_rock": 5120,
      "mesh_bytes": 92184,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd5": {
-     "median": 13.327872,
-     "p10": 13.2861952,
-     "p90": 13.5110656,
+     "median": 13.120512,
+     "p10": 12.83584,
+     "p90": 13.4294528,
      "tris_per_rock": 20480,
      "mesh_bytes": 368664,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd6": {
-     "median": 54.07024,
-     "p10": 52.029952,
-     "p90": 54.871187199999994,
+     "median": 53.658112,
+     "p10": 51.632128,
+     "p90": 53.9648,
      "tris_per_rock": 81920,
      "mesh_bytes": 1474584,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     }
    }
   },
@@ -199,83 +255,111 @@
    "smi": {
     "clocks.sm": "1980",
     "clocks.mem": "7001",
-    "temperature.gpu": "57.03",
-    "power.draw": "56.41",
+    "temperature.gpu": "56.16",
+    "power.draw": "56.84",
     "pstate": "P0",
-    "memory.used": "1329"
+    "memory.used": "1558"
    },
    "methods": {
     "smooth": {
      "median": 0.311296,
      "p10": 0.310272,
-     "p90": 0.31232,
+     "p90": 0.3122624,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "carve_blue_rim": {
      "median": 0.303104,
      "p10": 0.30208,
-     "p90": 0.30403840000000004,
+     "p90": 0.304128,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.625,
-     "inflate": 0.08
+     "inflate": 0.08,
+     "gain": 0.0
     },
     "carve_luma": {
      "median": 0.301056,
-     "p10": 0.3010144,
-     "p90": 0.303104,
+     "p10": 0.301056,
+     "p90": 0.30208,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.3,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
+    },
+    "carve_depth": {
+     "median": 0.303104,
+     "p10": 0.30208,
+     "p90": 0.304128,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.65,
+     "inflate": 0.08,
+     "gain": 2.0
+    },
+    "carve_depth_rim": {
+     "median": 0.301056,
+     "p10": 0.3010528,
+     "p90": 0.30208,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.7,
+     "inflate": 0.0,
+     "gain": 2.0
     },
     "carve_height": {
-     "median": 0.302976,
+     "median": 0.303104,
      "p10": 0.30208,
-     "p90": 0.303104,
+     "p90": 0.305152,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd3": {
      "median": 0.310272,
-     "p10": 0.309248,
+     "p10": 0.31008,
      "p90": 0.311296,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd4": {
-     "median": 1.197952,
+     "median": 1.197984,
      "p10": 1.197056,
-     "p90": 1.417216,
+     "p90": 1.19808,
      "tris_per_rock": 5120,
      "mesh_bytes": 92184,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd5": {
-     "median": 4.816848,
-     "p10": 4.814848,
-     "p90": 5.0719744,
+     "median": 4.816896,
+     "p10": 4.815872,
+     "p90": 5.071872,
      "tris_per_rock": 20480,
      "mesh_bytes": 368664,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd6": {
-     "median": 20.112384,
-     "p10": 19.315523199999998,
-     "p90": 20.3682688,
+     "median": 20.117504,
+     "p10": 19.321856,
+     "p90": 20.376576,
      "tris_per_rock": 81920,
      "mesh_bytes": 1474584,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     }
    }
   },
@@ -283,85 +367,113 @@
    "res": 2048,
    "cascades": 4,
    "smi": {
-    "clocks.sm": "1912",
+    "clocks.sm": "1980",
     "clocks.mem": "7001",
-    "temperature.gpu": "59.78",
-    "power.draw": "64.70",
+    "temperature.gpu": "59.38",
+    "power.draw": "64.27",
     "pstate": "P0",
-    "memory.used": "1327"
+    "memory.used": "1558"
    },
    "methods": {
     "smooth": {
-     "median": 0.827392,
-     "p10": 0.82432,
-     "p90": 1.0353664,
+     "median": 0.85504,
+     "p10": 0.8038048,
+     "p90": 0.9225216000000014,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "carve_blue_rim": {
-     "median": 0.908288,
-     "p10": 0.8999936000000001,
-     "p90": 0.9635840000000012,
+     "median": 0.913408,
+     "p10": 0.886784,
+     "p90": 1.1020096,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.625,
-     "inflate": 0.08
+     "inflate": 0.08,
+     "gain": 0.0
     },
     "carve_luma": {
-     "median": 1.225728,
-     "p10": 1.211232,
-     "p90": 1.4492384,
+     "median": 1.201152,
+     "p10": 1.1782143999999999,
+     "p90": 1.4047232,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.3,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
+    },
+    "carve_depth": {
+     "median": 0.894976,
+     "p10": 0.887808,
+     "p90": 0.924672,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.65,
+     "inflate": 0.08,
+     "gain": 2.0
+    },
+    "carve_depth_rim": {
+     "median": 0.894976,
+     "p10": 0.861184,
+     "p90": 0.918528,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.7,
+     "inflate": 0.0,
+     "gain": 2.0
     },
     "carve_height": {
-     "median": 0.983552,
-     "p10": 0.927744,
-     "p90": 1.1858944,
+     "median": 0.9466559999999999,
+     "p10": 0.9235456000000001,
+     "p90": 0.9771168000000013,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd3": {
-     "median": 0.881664,
-     "p10": 0.812032,
-     "p90": 1.096704,
+     "median": 0.840704,
+     "p10": 0.8365856,
+     "p90": 0.91136,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd4": {
-     "median": 3.22816,
-     "p10": 3.1640576,
-     "p90": 3.4192384,
+     "median": 3.284992,
+     "p10": 3.158016,
+     "p90": 3.446784,
      "tris_per_rock": 5120,
      "mesh_bytes": 92184,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd5": {
-     "median": 13.384191999999999,
-     "p10": 12.8910336,
-     "p90": 13.5537664,
+     "median": 13.367263999999999,
+     "p10": 13.3302272,
+     "p90": 13.5427008,
      "tris_per_rock": 20480,
      "mesh_bytes": 368664,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd6": {
-     "median": 53.933056,
-     "p10": 51.684352,
-     "p90": 54.294016,
+     "median": 53.941232,
+     "p10": 51.8725504,
+     "p90": 54.002544,
      "tris_per_rock": 81920,
      "mesh_bytes": 1474584,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     }
    }
   },
@@ -369,85 +481,113 @@
    "res": 4096,
    "cascades": 1,
    "smi": {
-    "clocks.sm": "1965",
+    "clocks.sm": "1980",
     "clocks.mem": "7001",
-    "temperature.gpu": "59.41",
-    "power.draw": "57.30",
+    "temperature.gpu": "58.84",
+    "power.draw": "57.31",
     "pstate": "P0",
-    "memory.used": "1326"
+    "memory.used": "1560"
    },
    "methods": {
     "smooth": {
-     "median": 0.331776,
-     "p10": 0.330752,
-     "p90": 0.33288639999999997,
+     "median": 0.316416,
+     "p10": 0.315392,
+     "p90": 0.31744,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "carve_blue_rim": {
-     "median": 0.338944,
-     "p10": 0.32768,
-     "p90": 0.34106559999999997,
+     "median": 0.32764800000000005,
+     "p10": 0.325632,
+     "p90": 0.331776,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.625,
-     "inflate": 0.08
+     "inflate": 0.08,
+     "gain": 0.0
     },
     "carve_luma": {
-     "median": 0.356784,
-     "p10": 0.34405759999999996,
-     "p90": 0.359424,
+     "median": 0.342016,
+     "p10": 0.339968,
+     "p90": 0.3480448,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.3,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
+    },
+    "carve_depth": {
+     "median": 0.331776,
+     "p10": 0.32662080000000004,
+     "p90": 0.345088,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.65,
+     "inflate": 0.08,
+     "gain": 2.0
+    },
+    "carve_depth_rim": {
+     "median": 0.324496,
+     "p10": 0.32256,
+     "p90": 0.356352,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.7,
+     "inflate": 0.0,
+     "gain": 2.0
     },
     "carve_height": {
-     "median": 0.34816,
-     "p10": 0.336896,
-     "p90": 0.350208,
+     "median": 0.337904,
+     "p10": 0.334848,
+     "p90": 0.35328,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd3": {
-     "median": 0.329728,
-     "p10": 0.320416,
-     "p90": 0.33903360000000005,
+     "median": 0.32256,
+     "p10": 0.319488,
+     "p90": 0.325632,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd4": {
-     "median": 1.27736,
-     "p10": 1.2625856,
-     "p90": 1.4848,
+     "median": 1.2911519999999999,
+     "p10": 1.2409856,
+     "p90": 1.4887936000000002,
      "tris_per_rock": 5120,
      "mesh_bytes": 92184,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd5": {
-     "median": 4.82816,
-     "p10": 4.812496,
-     "p90": 4.831232,
+     "median": 5.0176,
+     "p10": 4.78208,
+     "p90": 5.0453344,
      "tris_per_rock": 20480,
      "mesh_bytes": 368664,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd6": {
-     "median": 20.24192,
-     "p10": 19.9010272,
-     "p90": 20.4913664,
+     "median": 20.093952,
+     "p10": 19.3024,
+     "p90": 20.3490304,
      "tris_per_rock": 81920,
      "mesh_bytes": 1474584,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     }
    }
   },
@@ -455,85 +595,113 @@
    "res": 4096,
    "cascades": 4,
    "smi": {
-    "clocks.sm": "1935",
+    "clocks.sm": "1725",
     "clocks.mem": "7001",
-    "temperature.gpu": "61.84",
-    "power.draw": "64.87",
+    "temperature.gpu": "60.97",
+    "power.draw": "65.56",
     "pstate": "P0",
-    "memory.used": "1584"
+    "memory.used": "1813"
    },
    "methods": {
     "smooth": {
-     "median": 1.086464,
-     "p10": 0.978928,
-     "p90": 1.2812288,
+     "median": 1.1053920000000002,
+     "p10": 1.046528,
+     "p90": 1.2811264,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "carve_blue_rim": {
-     "median": 1.575936,
-     "p10": 1.540096,
-     "p90": 1.8106368000000002,
+     "median": 1.562624,
+     "p10": 1.534976,
+     "p90": 1.8302976,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.625,
-     "inflate": 0.08
+     "inflate": 0.08,
+     "gain": 0.0
     },
     "carve_luma": {
-     "median": 3.065344,
-     "p10": 3.008512,
-     "p90": 3.279872,
+     "median": 3.031552,
+     "p10": 2.998272,
+     "p90": 3.2922624,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.3,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
+    },
+    "carve_depth": {
+     "median": 1.57184,
+     "p10": 1.507328,
+     "p90": 1.7757184000000001,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.65,
+     "inflate": 0.08,
+     "gain": 2.0
+    },
+    "carve_depth_rim": {
+     "median": 1.091584,
+     "p10": 1.041408,
+     "p90": 1.2988416,
+     "tris_per_rock": 1280,
+     "mesh_bytes": 23064,
+     "theta": 0.7,
+     "inflate": 0.0,
+     "gain": 2.0
     },
     "carve_height": {
-     "median": 1.38752,
-     "p10": 1.3588352000000001,
-     "p90": 1.5895552,
+     "median": 1.400832,
+     "p10": 1.3310975999999999,
+     "p90": 1.6560128,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd3": {
-     "median": 0.973824,
-     "p10": 0.971776,
-     "p90": 1.010688,
+     "median": 1.07776,
+     "p10": 0.9973568,
+     "p90": 1.2148736,
      "tris_per_rock": 1280,
      "mesh_bytes": 23064,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd4": {
-     "median": 3.4078720000000002,
-     "p10": 3.208192,
-     "p90": 3.4817023999999996,
+     "median": 3.232208,
+     "p10": 3.202048,
+     "p90": 3.4338816000000003,
      "tris_per_rock": 5120,
      "mesh_bytes": 92184,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd5": {
-     "median": 13.391856,
-     "p10": 12.996608,
-     "p90": 13.562060800000001,
+     "median": 13.407232,
+     "p10": 12.920832,
+     "p90": 13.5766016,
      "tris_per_rock": 20480,
      "mesh_bytes": 368664,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     },
     "disp_sd6": {
-     "median": 54.506496,
-     "p10": 52.20176,
-     "p90": 54.5867776,
+     "median": 54.4384,
+     "p10": 52.384358399999996,
+     "p90": 54.541312,
      "tris_per_rock": 81920,
      "mesh_bytes": 1474584,
      "theta": 0.0,
-     "inflate": 0.0
+     "inflate": 0.0,
+     "gain": 0.0
     }
    }
   }

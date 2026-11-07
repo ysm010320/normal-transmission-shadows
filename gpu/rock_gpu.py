@@ -6,6 +6,9 @@ from a procedural rock height field (src/nts/rock.py).  The shadow techniques co
   smooth        depth-only shadow of the low-poly sphere (what engines do today)
   carve_blue    original idea, light-space normal image, blue channel  (n'·l) < θ  → discard
   carve_luma    original idea taken literally: Rec.709 luma of the RGB normal image < θ → discard
+  carve_depth   normal image darkness -> carve depth from the outline: discard where
+                b > 1 + k - min(G·(θ - score), a + k), score = blue channel of the normal image read
+                at the fragment itself (local) or at the outline point of the same light ray (rim)
   carve_height  height map: discard where the light ray misses the true radius 1 + a·h on the
                 rim great circle; proxy inflated by a·max(h) so bumps can stick out
   disp_sdN      real displaced geometry, icosphere subdiv N (depth-only)  — the "costly but
@@ -23,14 +26,14 @@ import wgpu
 from nts.rock import RockField, RockParams, bake_cube, displaced_mesh, icosphere
 
 TU, BU = wgpu.TextureUsage, wgpu.BufferUsage
-CARVE = {"smooth": 0, "carve_blue": 1, "carve_luma": 2, "carve_height": 3}
+CARVE = {"smooth": 0, "carve_blue": 1, "carve_luma": 2, "carve_height": 3, "carve_depth": 4, "carve_depth_rim": 5}
 
 WGSL = r"""
 struct Inst { model: mat4x4f, nrm: mat4x4f, };
 struct Casc {
   m: mat4x4f,
   l: vec4f, ex: vec4f, ey: vec4f,
-  p: vec4f,          // x threshold θ, y amplitude a, z inflation k, w rim-band restriction (1 = on)
+  p: vec4f,          // x threshold θ, y amplitude a, z inflation k, w rim-band restriction (1 = on) / depth gain G
 };
 @group(0) @binding(0) var<uniform> casc: Casc;
 @group(0) @binding(1) var<storage, read> inst: array<Inst>;
@@ -71,6 +74,19 @@ fn fs_carve(i: VO) {
     let rim = normalize(w - c * lo);
     let h = textureSampleLevel(rock, samp, rim, 0.0).w;
     if (b > 1.0 + a * h) { discard; }
+    return;
+  }
+  if (CARVE >= 4u) {
+    // darkness -> carve depth measured inward from the (inflated) outline, capped at the rim band
+    if (b < 1.0 - a) { return; }
+    var q = w;
+    if (CARVE == 5u) { q = normalize(w - c * lo); }      // outline point of this light ray
+    let g = textureSampleLevel(rock, samp, q, 0.0);
+    let nq = normalize((1.0 + a * g.w) * q - a * g.xyz);
+    let Nq = inst[i.ii].nrm;
+    let s = 0.5 * (dot(normalize(mat3x3f(Nq[0].xyz, Nq[1].xyz, Nq[2].xyz) * nq), casc.l.xyz) + 1.0);
+    let d = min(casc.p.w * max(casc.p.x - s, 0.0), a + casc.p.z);
+    if (b > 1.0 + casc.p.z - d) { discard; }
     return;
   }
   // "specific region": only the rim band where the true surface can dip below the ray
@@ -117,7 +133,14 @@ class Method:
     theta: float = 0.0
     inflate: float = 0.0      # k, as a fraction of the radius
     subdiv: int = 3           # mesh subdiv (base mesh for carve/smooth, LOD for disp)
-    rim: bool = False         # carve only inside the rim band b > 1 - a
+    rim: bool = False         # carve only inside the rim band b > 1 - a (carve_depth: read the normal at the outline)
+    gain: float = 0.0         # carve_depth: depth per unit of darkness, G (radius units)
+
+    @property
+    def carve_id(self):
+        if self.name in ("smooth", "disp"):
+            return 0
+        return CARVE["carve_depth_rim" if self.name == "carve_depth" and self.rim else self.name]
 
     @property
     def label(self):
@@ -149,7 +172,7 @@ class RockRenderer:
         self.pipes = {0: d.create_render_pipeline(layout=layout, primitive=prim, depth_stencil=ds,
                                                   vertex={"module": mod, "entry_point": "vs_depth", "buffers": vb},
                                                   fragment=None)}
-        for c in (1, 2, 3):
+        for c in (1, 2, 3, 4, 5):
             self.pipes[c] = d.create_render_pipeline(
                 layout=layout, primitive=prim, depth_stencil=ds,
                 vertex={"module": mod, "entry_point": "vs_carve", "buffers": vb},
@@ -199,7 +222,8 @@ class RockRenderer:
         k = self.amp * self.hmax if m.name == "carve_height" else m.inflate
         return b"".join([mat_bytes(light_mat), np.array([*l, 0], np.float32).tobytes(),
                          np.array([*ex, 0], np.float32).tobytes(), np.array([*ey, 0], np.float32).tobytes(),
-                         np.array([m.theta, self.amp, k, 1.0 if m.rim else 0.0], np.float32).tobytes()])
+                         np.array([m.theta, self.amp, k, m.gain if m.name == "carve_depth" else (1.0 if m.rim else 0.0)],
+                                  np.float32).tobytes()])
 
     def bind_group(self, ubo, inst):
         return self.device.create_bind_group(layout=self.bgl, entries=[
@@ -210,7 +234,7 @@ class RockRenderer:
 
     def draw(self, rp, m: Method, bg, n_inst):
         mesh = self.mesh_for(m)
-        rp.set_pipeline(self.pipes[0 if m.name in ("smooth", "disp") else CARVE[m.name]])
+        rp.set_pipeline(self.pipes[m.carve_id])
         rp.set_bind_group(0, bg)
         rp.set_vertex_buffer(0, mesh["vb"])
         rp.set_index_buffer(mesh["ib"], "uint32")

@@ -30,13 +30,17 @@ def calibrated(amp=0.08):
     """θ / k chosen by rock_eval.py (falls back to fixed values if it has not been run)."""
     p = ROOT / "results" / "rock_quality.json"
     out = {"carve_blue_rim": Method("carve_blue", theta=0.45, rim=True),
-           "carve_luma": Method("carve_luma", theta=0.45)}
+           "carve_luma": Method("carve_luma", theta=0.45),
+           "carve_depth": Method("carve_depth", theta=0.6, gain=1.0),
+           "carve_depth_rim": Method("carve_depth", theta=0.6, gain=1.0, rim=True)}
     if p.exists():
         rows = {r["key"]: r for r in json.loads(p.read_text(encoding="utf-8"))["amps"][str(amp)]}
-        for key, name in (("carve_blue_rim|rough", "carve_blue_rim"), ("carve_luma|pos", "carve_luma")):
+        for key, name in (("carve_blue_rim|rough", "carve_blue_rim"), ("carve_luma|pos", "carve_luma"),
+                          ("carve_depth|rough", "carve_depth"), ("carve_depth_rim|rough", "carve_depth_rim")):
             if key in rows:
                 r = rows[key]
-                out[name] = Method(r["label"].replace("_rim", ""), theta=r["theta"], inflate=r["inflate"], rim=r["rim"])
+                out[name] = Method(r["label"].replace("_rim", ""), theta=r["theta"], inflate=r["inflate"], rim=r["rim"],
+                                   gain=r.get("gain", 0.0))
     return out
 
 
@@ -51,7 +55,8 @@ def main():
     r.set_rock(RockParams(seed=23), amp, subdivs=(3, 4, 5, 6))
     r.set_cluster(30)
     cal = calibrated(amp)
-    methods = [Method("smooth"), cal["carve_blue_rim"], cal["carve_luma"], Method("carve_height")] + \
+    methods = [Method("smooth"), cal["carve_blue_rim"], cal["carve_luma"], cal["carve_depth"], cal["carve_depth_rim"],
+               Method("carve_height")] + \
               [Method("disp", subdiv=s) for s in (3, 4, 5, 6)]
     configs = [(2048, 4)] if a.quick else [(res, c) for res in (1024, 2048, 4096) for c in (1, 4)]
     rng = random.Random(0)
@@ -73,7 +78,7 @@ def main():
             mesh = r.mesh_for(m)
             row["methods"][m.label] = dict(median=float(np.median(t)), p10=float(np.percentile(t, 10)),
                                            p90=float(np.percentile(t, 90)), tris_per_rock=mesh["tris"],
-                                           mesh_bytes=mesh["bytes"], theta=m.theta, inflate=m.inflate)
+                                           mesh_bytes=mesh["bytes"], theta=m.theta, inflate=m.inflate, gain=m.gain)
         rows.append(row)
         print(f"{res}² c{nc}: " + " ".join(f"{k}={v['median']:.3f}" for k, v in row["methods"].items()))
     if a.quick:
