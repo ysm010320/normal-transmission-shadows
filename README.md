@@ -8,7 +8,7 @@ GPU(wgpu) 품질·비용 측정, 브라우저 인터랙티브 뷰어, 화이트�
 > **아이디어:** 모델을 광원 쪽으로 투영해 얻은 노멀 이미지에서 임계치보다 어두운 부분은 빛이 통과하게(그림자에서
 > 깎아 내게) 해서, 그림자 윤곽에 노멀맵과 어울리는 요철을 만든다.
 
-**화이트페이퍼:** [`docs/whitepaper.md`](docs/whitepaper.md) · **돌 그림자 결과:** [`results/rock_results.md`](results/rock_results.md)
+**결론과 실무 가이드 (먼저 읽기):** [`docs/conclusion.md`](docs/conclusion.md) · **화이트페이퍼:** [`docs/whitepaper.md`](docs/whitepaper.md) · **돌 그림자 결과:** [`results/rock_results.md`](results/rock_results.md)
 
 ![돌 그림자 윤곽 비교](docs/figures/fig11_rock_silhouette.png)
 
@@ -65,6 +65,7 @@ gpu/                실제 GPU 구현과 측정 (wgpu-py, Vulkan/D3D12)
   nts_gpu.py, shaders.py, validate.py, bench.py, report.py   제2부 반투명 경로
 viewer/index.html   브라우저 WebGPU 인터랙티브 뷰어 (돌 모드 + 반투명 모드)
 shaders/nts_shadow.glsl  제2부 레퍼런스 GLSL
+docs/conclusion.md       결론과 실무 가이드 (제1부를 짧게 정리, 에셋 상황별 권장 방법)
 docs/whitepaper.md       화이트페이퍼 (제1부 불투명 돌, 제2부 반투명 확장)
 tests/                   돌 생성기, 수식, GPU 경로 검증
 ```
